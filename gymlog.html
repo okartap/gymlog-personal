@@ -371,6 +371,26 @@ body.kp-on { padding-bottom:300px; }
 .dv-tipos button { padding:5px 12px; }
 .dv-add { width:100%; background:none; border:1px dashed var(--border2); color:var(--txt2); border-radius:10px; padding:8px; font-family:inherit; font-size:13px; cursor:pointer; }
 #m-cards .card { margin:0 0 8px; padding:10px 0 0; border:none; background:none; }
+.fz-chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.fz-chips button { background:var(--bg3); border:1px solid var(--border); color:var(--txt2); border-radius:14px; padding:5px 11px; font-family:inherit; font-size:12px; cursor:pointer; }
+.fz-chips button.on { background:var(--ink); color:var(--onink); border-color:var(--ink); }
+.fz-chips button.nuevo { border-style:dashed; }
+.fz-linea { font-size:12px; color:var(--txt2); text-align:center; margin-top:2px; }
+.fz-linea b { color:var(--txt); font-weight:600; }
+.fz-filas { margin-top:6px; }
+.fz-fila { display:grid; grid-template-columns:34px 1fr 1fr; gap:6px; align-items:center; margin-bottom:4px; }
+.fz-fila span { font-size:12px; color:var(--txt3); text-align:center; }
+.fz-fila .input-wrap { margin:0; }
+.descanso { position:fixed; left:12px; right:12px; bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); z-index:150; background:var(--bg4); border:1px solid var(--ink); border-radius:14px; padding:8px 10px; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--txt2); }
+.descanso.hidden { display:none; }
+body.ds-on .toast { bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px); }
+body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
+.descanso b { font-family:'DM Mono',monospace; font-size:22px; color:var(--txt); flex:1; text-align:center; }
+.descanso button { background:var(--bg3); border:1px solid var(--border2); color:var(--txt); border-radius:10px; padding:6px 10px; font-family:inherit; font-size:12px; cursor:pointer; }
+.descanso.fin { border-color:var(--sc); }
+.fz-reloj { background:var(--bg3); border:1px solid var(--border); color:var(--txt2); border-radius:9px; padding:2px 7px; font-size:11px; font-family:inherit; cursor:pointer; }
+.fz-nota { font-size:11px; color:var(--txt3); margin:-2px 0 6px; text-align:left; }
+.fz-x { background:none; border:none; color:var(--txt3); font-size:16px; cursor:pointer; padding:0 4px; }
 .pv-seg { margin-bottom:6px; gap:4px; }
 .pv-seg button { padding:4px 10px; font-size:11px; }
 .cal-card .leyenda { margin-top:6px; gap:4px 10px; }
@@ -643,16 +663,54 @@ body.kp-on { padding-bottom:300px; }
         <div class="page-sub">Ejercicios, series y pesos</div>
       </div>
     </div>
-    <div class="card hoy-c">
-      <div class="hoy-tiny" style="letter-spacing:.08em; text-transform:uppercase;">💪 Fuerza esta semana</div>
-      <div class="fz-num"><span id="fz-n">0</span><small> de <span id="fz-obj">4</span></small></div>
-      <div class="seg4" id="fz-seg"></div>
-      <div class="hoy-tiny" id="fz-sub"></div>
-      <button class="btn btn-ghost" id="fz-btn" style="margin-top:10px;" onclick="toggleFuerzaHoy()">💪 Marcar fuerza de hoy como hecha</button>
+    <div class="seg dv-vista">
+      <button id="fzt-hoy" onclick="fzTab('hoy')">Sesión</button>
+      <button id="fzt-hist" onclick="fzTab('hist')">Historial</button>
+      <button id="fzt-prog" onclick="fzTab('prog')">Progreso</button>
     </div>
 
-    <div class="card" style="text-align:center;">
-      <div class="hoy-tiny">Aquí llegará tu lista de ejercicios con series, repeticiones y pesos, el historial y el progreso (fase 3).</div>
+    <div id="fz-tab-hoy">
+      <div class="card hoy-c">
+        <div class="hoy-tiny" style="letter-spacing:.08em; text-transform:uppercase;">💪 Fuerza esta semana</div>
+        <div class="fz-num"><span id="fz-n">0</span><small> de <span id="fz-obj">4</span></small></div>
+        <div class="seg4" id="fz-seg"></div>
+        <div class="hoy-tiny" id="fz-sub"></div>
+        <button class="btn btn-ghost" id="fz-btn" style="display:none;" onclick="toggleFuerzaHoy()"></button>
+      </div>
+      <div class="card">
+        <div class="dv-nav-fila">
+          <button class="dv-flecha" onclick="fzMoverDia(-1)" aria-label="Día anterior">‹</button>
+          <div class="fecha-sel" id="fz-fecha"></div>
+          <button class="dv-flecha" id="fz-sig" onclick="fzMoverDia(1)" aria-label="Día siguiente">›</button>
+        </div>
+        <div class="hoy-tiny" id="fz-estado" style="text-align:center; margin-top:6px;"></div>
+      </div>
+      <div class="card">
+        <div class="dv-hd"><span>📋 <b>Rutina</b></span><span class="dv-est" id="fz-rut-sug"></span></div>
+        <div class="fz-chips" id="fz-rutinas"></div>
+      </div>
+      <div id="fz-sesion"></div>
+      <div class="sec-label">Añadir de tu lista</div>
+      <div class="card"><div class="fz-chips" id="fz-add"></div></div>
+      <div style="padding:0 12px 8px;">
+        <button class="btn btn-primary" id="fz-guardar" onclick="fzGuardar()">Guardar sesión</button>
+        <div class="hoy-tiny" style="text-align:center; margin-top:6px;">Al guardar, el día cuenta como fuerza hecha en el calendario</div>
+      </div>
+    </div>
+
+    <div id="fz-tab-hist">
+      <div class="card lista" id="fz-hist"></div>
+    </div>
+
+    <div id="fz-tab-prog">
+      <div class="card">
+        <div class="fz-chips" id="fz-prog-ejs"></div>
+        <div id="fz-prog-res" style="text-align:center; font-size:13px; margin:6px 0;"></div>
+        <div class="chart-wrap"><canvas id="fz-chart"></canvas></div>
+        <div class="hoy-tiny" id="fz-chart-lbl" style="text-align:center;"></div>
+      </div>
+      <div class="sec-label">Mis ejercicios</div>
+      <div class="card" id="fz-mis"></div>
     </div>
   </div>
 
@@ -729,6 +787,33 @@ body.kp-on { padding-bottom:300px; }
       <button class="btn btn-ghost" onclick="closeModal('modal-datos')">Cancelar</button>
       <button class="btn btn-primary" id="m-guardar" onclick="dvGuardar('m')">Guardar</button>
     </div>
+  </div>
+</div>
+
+<!-- Contador de descanso (Fuerza) -->
+<div id="descanso-bar" class="descanso hidden">
+  <span>⏱ Descanso</span><b id="ds-t">1:30</b>
+  <button onclick="descansoMas(15)">+15 s</button>
+  <button onclick="descansoParar()">Saltar</button>
+</div>
+
+<!-- Ventana crear / editar ejercicio de fuerza -->
+<div id="modal-ej" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="ej-titulo">Nuevo ejercicio</div>
+    <div class="input-wrap"><label>Nombre</label><input type="text" class="inp" id="ej-nombre" placeholder="Prensa de piernas" maxlength="40"></div>
+    <div class="input-wrap"><label>Tipo</label>
+      <div class="seg" style="margin:0;"><button id="ej-t-maquina" onclick="ejTipo('maquina')">Máquina</button><button id="ej-t-libre" onclick="ejTipo('libre')">Peso libre</button><button id="ej-t-corporal" onclick="ejTipo('corporal')">Peso corporal</button></div></div>
+    <div class="input-wrap"><label>Se mide en</label>
+      <div class="seg" style="margin:0;"><button id="ej-m-reps" onclick="ejMedida('reps')">Repeticiones</button><button id="ej-m-seg" onclick="ejMedida('seg')">Segundos</button></div></div>
+    <div class="input-wrap"><label>Descanso entre series</label>
+      <div class="seg" style="margin:0;" id="ej-desc"></div></div>
+    <div class="row2" style="margin-top:6px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ej')">Cancelar</button>
+      <button class="btn btn-primary" onclick="ejGuardar()">Guardar</button>
+    </div>
+    <button class="btn btn-ghost" id="ej-borrar" style="margin-top:8px; display:none;" onclick="ejBorrar()">🗑️ Quitar de mi lista</button>
   </div>
 </div>
 
@@ -1017,9 +1102,10 @@ const S = { tipo: 'caminar', data: null, charts: {}, objKm: 75, objPeso: null, c
 async function cargarTodo() {
   S.errLectura = null;
   const g = (col, ord) => window._fb.getAll(col, ord).catch(e => { console.warn('No se pudo leer', col, e); S.errLectura = S.errLectura || (e?.code || e?.message || 'error'); return []; });
-  const [actNuevas, cardiosViejos, pesos, comp, pasosDia, checkins, cfg, cervDia, kcalDia] = await Promise.all([
+  const [actNuevas, cardiosViejos, pesos, comp, pasosDia, checkins, cfg, cervDia, kcalDia, ejercicios, fzSesiones] = await Promise.all([
     g('actividades', '_ts'), g('cardios', '_ts'), g('pesos', '_ts'), g('composicion', '_ts'),
-    g('pasos_dia', '_ts'), g('checkins', '_ts'), g('config', null), g('cerveza_dia', null), g('kcal_dia', null)
+    g('pasos_dia', '_ts'), g('checkins', '_ts'), g('config', null), g('cerveza_dia', null), g('kcal_dia', null),
+    g('ejercicios', '_ts'), g('fuerza_sesiones', null)
   ]);
 
   // Actividades: las nuevas + el cardio antiguo (se conserva el historial)
@@ -1047,7 +1133,10 @@ async function cargarTodo() {
   const kcal = {};
   kcalDia.forEach(k => { if (k.fecha) kcal[k.fecha] = { g: k.gastadas ?? null, c: k.consumidas ?? null }; });
 
-  S.data = { acts, pasos, pesos: pesosOrd, comp: compOrd, kcal, cerv: new Set(cervDia.filter(c => c.fecha && c.cerveza !== false).map(c => c.fecha)) };
+  const fzSes = {};
+  fzSesiones.forEach(x => { if (x.fecha && Array.isArray(x.ejercicios)) fzSes[x.fecha] = x; });
+  S.data = { acts, pasos, pesos: pesosOrd, comp: compOrd, kcal, cerv: new Set(cervDia.filter(c => c.fecha && c.cerveza !== false).map(c => c.fecha)),
+    ejercicios: ejercicios.filter(e => e.nombre).sort((a, b) => (a._ts || 0) - (b._ts || 0)), fzSes };
 }
 
 async function refrescar() {
@@ -1118,7 +1207,7 @@ function renderPantalla(p) {
     if (p === 'actividad') { renderDatos(); renderRecientes(); }
     if (p === 'peso') renderPeso();
     if (p === 'stats') { renderInicio(); renderStats(); }
-    if (p === 'fuerza') pintarFuerza();
+    if (p === 'fuerza') renderFuerza();
     if (p === 'ajustes') renderAjustes();
   } catch (e) {
     console.error(e);
@@ -1538,7 +1627,7 @@ function tarjetaFuerza(pre, f, conCabecera) {
   const h = !!fuerzaDe(f);
   return `<div class="card">${conCabecera ? `<div class="dv-hd"><span>💪 <b>Fuerza</b><span class="dv-tag">${fmtFecha(f)}</span></span>${estado(h)}</div>` : ''}
     <button class="btn ${h ? 'btn-ghost' : 'btn-green'}" id="${pre}-fz" onclick="toggleFuerzaDia('${f}', '${pre}-fz')">${h ? '✓ Fuerza hecha · toca para desmarcar' : '💪 Marcar fuerza hecha'}</button>
-    <div class="hoy-tiny" style="text-align:center; margin-top:6px;">El detalle de ejercicios, series y pesos irá en la pantalla Fuerza.</div></div>`;
+    <button class="hoy-link" style="display:block; margin:8px auto 0;" onclick="closeModal('modal-datos'); fzAbrirDia('${f}')">Apuntar ejercicios, series y pesos ›</button></div>`;
 }
 // Rellena las casillas con lo ya guardado y prepara selectores
 function dvRellenar(pre, F) {
@@ -1685,6 +1774,324 @@ async function toggleFuerzaDia(f, btnId) {
     if (!$('modal-datos').classList.contains('hidden')) pintarModalDatos();
   } catch (e) { errorFb(e, 'guardar'); }
   if ($(btnId)) $(btnId).disabled = false;
+}
+
+// ════════════════════════════════════════
+// PANTALLA FUERZA: lista de ejercicios, sesión del día, historial y progreso
+// Colecciones: ejercicios {nombre, tipo: maquina|libre|corporal, medida: reps|seg, activo}
+//              fuerza_sesiones (id = fecha) {fecha, ejercicios: [{ej, nombre, tipo, medida, series: [{r, kg}]}]}
+// Guardar una sesión marca el día como fuerza hecha (actividad tipo 'fuerza'), como hasta ahora.
+// ════════════════════════════════════════
+const EJ_TIPO = { maquina: 'Máquina', libre: 'Peso libre', corporal: 'Peso corporal' };
+const DESC_OPC = [45, 60, 75, 90, 120], DESC_DEF = 90;
+// Rutina de 4 días (tren superior / inferior). [nombre, tipo, medida, series, reps o segundos, descanso s, nota]
+const RUTINAS = [
+  { id: 'supA', nombre: 'Superior A', dia: 1, items: [
+    ['Press de pecho en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Jalón al pecho', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
+    ['Remo sentado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Press de hombro en máquina', 'maquina', 'reps', 2, 10, 60, '10–12 reps'],
+    ['Face pull en polea', 'maquina', 'reps', 2, 12, 60, '12–15 reps'], ['Pallof press', 'maquina', 'reps', 3, 10, 45, 'Por lado · antirrotación'] ] },
+  { id: 'infA', nombre: 'Inferior A', dia: 2, items: [
+    ['Prensa de piernas', 'maquina', 'reps', 3, 12, 90, 'Rodilla hasta 90°, sin bajar más'], ['Curl femoral sentado', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
+    ['Hip thrust', 'maquina', 'reps', 3, 10, 90, 'En máquina o puente de glúteo · 10–12 reps'], ['Prensa a una pierna', 'maquina', 'reps', 2, 10, 60, 'Ligera · por pierna · empieza por la izquierda'],
+    ['Abductor en máquina', 'maquina', 'reps', 2, 15, 60, ''], ['Plancha lateral', 'corporal', 'seg', 2, 20, 45, 'Por lado · 20–30 s'] ] },
+  { id: 'supB', nombre: 'Superior B', dia: 4, items: [
+    ['Remo a una mano con mancuerna', 'libre', 'reps', 3, 10, 75, 'Por brazo · empieza por la izquierda'], ['Press inclinado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
+    ['Jalón agarre neutro', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Elevaciones laterales con mancuerna', 'libre', 'reps', 2, 12, 60, '12–15 reps'],
+    ['Curl de bíceps en polea', 'maquina', 'reps', 2, 12, 60, ''], ['Tríceps en polea', 'maquina', 'reps', 2, 12, 60, ''],
+    ['Dead bug', 'corporal', 'reps', 2, 10, 45, 'Por lado'] ] },
+  { id: 'infB', nombre: 'Inferior B', dia: 6, items: [
+    ['Prensa con pies altos', 'maquina', 'reps', 3, 12, 90, 'Más glúteo, menos rodilla · hasta 90°'], ['Curl femoral tumbado', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
+    ['Extensión de cadera en banco 45°', 'corporal', 'reps', 3, 12, 75, ''], ['Aductor en máquina', 'maquina', 'reps', 2, 15, 60, ''],
+    ['Paseo con mancuerna a una mano', 'libre', 'seg', 3, 30, 60, 'Por lado · andando, sin prisa'], ['Plancha frontal', 'corporal', 'seg', 3, 30, 45, ''] ] }
+];
+const DIAS_SEM = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+const EJ_SUGERIDOS = [['Prensa de piernas', 'maquina', 'reps'], ['Remo en máquina', 'maquina', 'reps'], ['Jalón al pecho', 'maquina', 'reps'], ['Press de pecho', 'maquina', 'reps'],
+  ['Goblet squat KB', 'libre', 'reps'], ['Peso muerto KB', 'libre', 'reps'], ['Flexiones', 'corporal', 'reps'], ['Plancha', 'corporal', 'seg']];
+const kgC = v => (Number.isInteger(+v) ? String(+v) : fmtKg(v)); // 45 → «45», 22.5 → «22,5»
+const ejActivos = () => S.data.ejercicios.filter(e => e.activo !== false);
+const ejDe = id => S.data.ejercicios.find(e => e.id === id);
+function fmtSeries(series, medida, corto) {
+  if (!series?.length) return '';
+  const u = medida === 'seg' ? ' s' : '', kgTxt = k => k ? `×${kgC(k)}${corto ? '' : ' kg'}` : '';
+  const iguales = series.every(x => x.r === series[0].r && (x.kg || 0) === (series[0].kg || 0));
+  if (iguales) return `${series.length}×${series[0].r}${u}${kgTxt(series[0].kg)}`;
+  return series.map(x => `${x.r}${u}${kgTxt(x.kg)}`).join(' · ');
+}
+function fzUltimo(ejId, antesDe) { // última vez que hiciste ese ejercicio antes de la fecha
+  const fechas = Object.keys(S.data.fzSes).filter(f => f < antesDe).sort().reverse();
+  for (const f of fechas) { const it = S.data.fzSes[f].ejercicios.find(x => x.ej === ejId); if (it) return { fecha: f, ...it }; }
+  return null;
+}
+function fzTab(t) { S.fzTabAct = t; if (S.kp) cerrarTeclado(); renderFuerza(); }
+function fzAbrirDia(f) { S.fzTabAct = 'hoy'; S.fzFecha = f; if (S.fz && S.fz.fecha !== f) S.fz = null; goTo('fuerza'); }
+function renderFuerza() {
+  const t = S.fzTabAct || 'hoy';
+  ['hoy', 'hist', 'prog'].forEach(k => { $('fzt-' + k).classList.toggle('on', k === t); $('fz-tab-' + k).style.display = k === t ? '' : 'none'; });
+  if (t === 'hoy') { pintarFuerza(); pintarSesion(); }
+  if (t === 'hist') pintarFzHistorial();
+  if (t === 'prog') pintarFzProgreso();
+}
+
+// ── Sesión del día ──
+function fzCargar(f) { // borrador del día: lo guardado o vacío
+  const g = S.data.fzSes[f];
+  S.fz = { fecha: f, sucio: false, items: g ? g.ejercicios.map(x => ({ ej: x.ej, nombre: x.nombre, tipo: x.tipo, medida: x.medida, series: x.series.map(y => ({ r: y.r, kg: y.kg ?? null })), abierto: false })) : [] };
+}
+function pintarSesion() {
+  const hoy = hoyStr();
+  if (!S.fzFecha || S.fzFecha > hoy) S.fzFecha = hoy;
+  const f = S.fzFecha;
+  if (!S.fz || S.fz.fecha !== f) fzCargar(f);
+  montarFechaSel('fz-fecha', f, () => fzIrA(leerFechaSel('fz-fecha')));
+  $('fz-fecha').querySelector('input').max = hoy;
+  $('fz-sig').disabled = f >= hoy;
+  const guardada = !!S.data.fzSes[f], marcada = !!fuerzaDe(f);
+  $('fz-estado').textContent = guardada ? '● Sesión guardada · puedes editarla' : marcada ? 'Fuerza marcada sin detalle · añade los ejercicios' : 'Sin sesión este día';
+  $('fz-estado').style.color = guardada ? 'var(--sc)' : 'var(--txt3)';
+  // casillas con teclado propio: un grupo por ejercicio (series → reps → kg) y otro por sus series sueltas
+  for (let k = KP_GRUPOS.length - 1; k >= 0; k--) if (KP_GRUPOS[k].ids[0]?.startsWith('fz-')) KP_GRUPOS.splice(k, 1);
+  Object.keys(KP_DEC).forEach(k => { if (k.startsWith('fz-')) delete KP_DEC[k]; });
+  $('fz-sesion').innerHTML = S.fz.items.length ? S.fz.items.map((it, i) => fzBloque(it, i)).join('')
+    : `<div class="card" style="text-align:center;"><div class="hoy-tiny">${ejActivos().length ? 'Toca un ejercicio de tu lista para añadirlo a la sesión.' : 'Aún no tienes ejercicios. Crea el primero o toca una sugerencia.'}</div></div>`;
+  S.fz.items.forEach((it, i) => {
+    KP_GRUPOS.push({ ids: [`fz-s-${i}`, `fz-r-${i}`, `fz-k-${i}`] }); KP_DEC[`fz-k-${i}`] = 1;
+    setCampo(`fz-s-${i}`, it.series.length); setCampo(`fz-r-${i}`, it.series[0]?.r ?? null); setCampo(`fz-k-${i}`, it.series[0]?.kg ?? null);
+    if (it.abierto) fzFilasMontar(i);
+  });
+  const enSesion = new Set(S.fz.items.map(x => x.ej)), libres = ejActivos().filter(e => !enSesion.has(e.id));
+  const sug = ejActivos().length ? [] : EJ_SUGERIDOS;
+  $('fz-add').innerHTML = libres.map(e => `<button onclick="fzAnadir('${e.id}')">＋ ${esc(e.nombre)}</button>`).join('')
+    + sug.map((x, k) => `<button onclick="ejCrearSugerido(${k})">＋ ${x[0]}</button>`).join('')
+    + `<button class="nuevo" onclick="ejAbrir()">＋ Nuevo ejercicio…</button>`;
+  $('fz-guardar').textContent = guardada ? 'Guardar cambios' : 'Guardar sesión';
+  const dSem = parseISO(f).getDay(), rSug = RUTINAS.find(r => r.dia === dSem);
+  $('fz-rut-sug').textContent = rSug ? `toca ${rSug.nombre}` : 'este día no toca fuerza';
+  $('fz-rutinas').innerHTML = RUTINAS.map(r => `<button class="${rSug?.id === r.id ? 'on' : ''}" onclick="fzCargarRutina('${r.id}')">${r.nombre} · ${DIAS_SEM[r.dia]}</button>`).join('');
+}
+// Carga los ejercicios de una rutina en la sesión: crea en tu lista los que falten y no repite los ya añadidos.
+// Las 2 primeras veces de cada ejercicio entra con 2 series (aprendizaje); después, las series de la rutina con las reps y el kg de la última vez.
+async function fzCargarRutina(rid) {
+  if (S.kp) cerrarTeclado();
+  const R = RUTINAS.find(r => r.id === rid); if (!R) return;
+  const buscar = n => ejActivos().find(e => e.nombre.toLowerCase() === n.toLowerCase());
+  const faltan = R.items.filter(x => !buscar(x[0]));
+  try {
+    if (faltan.length) {
+      await conTiempo(Promise.all(faltan.map(([nombre, tipo, medida, , , descanso, nota]) => window._fb.add('ejercicios', { nombre, tipo, medida, descanso, nota: nota || '', activo: true }))));
+      const borrador = S.fz; await refrescar(); S.fz = borrador;
+    }
+  } catch (e) { return errorFb(e, 'guardar'); }
+  const enSesion = new Set(S.fz.items.map(x => x.ej));
+  let n = 0;
+  R.items.forEach(([nombre, , medida, series, reps]) => {
+    const e = buscar(nombre); if (!e || enSesion.has(e.id)) return;
+    const veces = Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].ejercicios.some(x => x.ej === e.id)).length;
+    const ult = fzUltimo(e.id, S.fz.fecha), nSer = veces < 2 ? Math.min(2, series) : series;
+    const r = ult?.series[0]?.r ?? reps, kg = ult?.series[0]?.kg ?? null;
+    S.fz.items.push({ ej: e.id, nombre: e.nombre, tipo: e.tipo, medida: e.medida, series: Array.from({ length: nSer }, () => ({ r, kg })), abierto: false });
+    n++;
+  });
+  S.fz.sucio = S.fz.sucio || n > 0;
+  pintarSesion();
+  showToast(n ? `${R.nombre}: ${n} ejercicios cargados` : `${R.nombre} ya está en la sesión`, '📋');
+}
+function fzBloque(it, i) {
+  const ult = fzUltimo(it.ej, S.fz.fecha), seg = it.medida === 'seg', corp = it.tipo === 'corporal';
+  return `<div class="card">
+    <div class="dv-hd"><span><b>${esc(it.nombre)}</b><span class="dv-tag">${EJ_TIPO[it.tipo] || ''}</span></span>
+      <span style="display:flex; align-items:center; gap:4px;"><span class="dv-est">${ult ? 'último: ' + fmtSeries(ult.series, ult.medida, true) : 'primera vez'}</span><button class="fz-x" onclick="fzQuitar(${i})" aria-label="Quitar">✕</button></span></div>
+    ${ejDe(it.ej)?.nota ? `<div class="fz-nota">${esc(ejDe(it.ej).nota)}</div>` : ''}
+    <div class="row3">${campo('fz', 's-' + i, 'Series')}${campo('fz', 'r-' + i, seg ? 'Segundos' : 'Reps')}${campo('fz', 'k-' + i, corp ? 'Lastre kg' : 'Kg')}</div>
+    <div class="fz-linea" id="fz-linea-${i}">${fzLinea(it)}</div>
+    <div class="fz-filas" id="fz-filas-${i}"></div>
+  </div>`;
+}
+function fzLinea(it) {
+  const u = it.medida === 'seg' ? ' s' : '';
+  const ser = it.series.map((x, j) => `S${j + 1} <b>${x.r ?? '—'}${u}${x.kg ? '×' + kgC(x.kg) : ''}</b>`).join(' · ');
+  const i = S.fz.items.indexOf(it), d = ejDe(it.ej)?.descanso || DESC_DEF;
+  return `${ser} <button class="hoy-link" onclick="fzAjustar(${i})">${it.abierto ? 'Listo' : '✎ Ajustar series'}</button> <button class="fz-reloj" onclick="descansoIniciar(${d})">⏱ ${fmtReloj(d)}</button>`;
+}
+function fzFilasMontar(i) {
+  const it = S.fz.items[i], seg = it.medida === 'seg';
+  for (let k = KP_GRUPOS.length - 1; k >= 0; k--) if (KP_GRUPOS[k].ids[0]?.startsWith(`fz-sr-${i}-`)) KP_GRUPOS.splice(k, 1);
+  $('fz-filas-' + i).innerHTML = it.abierto ? it.series.map((x, j) => `<div class="fz-fila"><span>S${j + 1}</span>
+      <input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="fz-sr-${i}-${j}" aria-label="${seg ? 'Segundos' : 'Reps'} serie ${j + 1}">
+      <input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="fz-sk-${i}-${j}" aria-label="Kg serie ${j + 1}"></div>`).join('') : '';
+  if (!it.abierto) return;
+  const ids = [];
+  it.series.forEach((x, j) => { ids.push(`fz-sr-${i}-${j}`, `fz-sk-${i}-${j}`); KP_DEC[`fz-sk-${i}-${j}`] = 1; });
+  KP_GRUPOS.push({ ids });
+  it.series.forEach((x, j) => { setCampo(`fz-sr-${i}-${j}`, x.r); setCampo(`fz-sk-${i}-${j}`, x.kg); });
+}
+function fzAjustar(i) { if (S.kp) cerrarTeclado(); const it = S.fz.items[i]; it.abierto = !it.abierto; $('fz-linea-' + i).innerHTML = fzLinea(it); fzFilasMontar(i); }
+// Cada tecla del teclado propio lanza 'input': series × reps × kg regeneran todas las series; una serie suelta solo cambia esa
+document.addEventListener('input', e => {
+  const id = e.target.id || '';
+  let m = id.match(/^fz-([srk])-(\d+)$/);
+  if (m && S.fz) {
+    const i = +m[2], it = S.fz.items[i]; if (!it) return;
+    const n = Math.max(1, Math.min(10, Math.round(numCampo(`fz-s-${i}`) || 1))), r = numCampo(`fz-r-${i}`), kg = numCampo(`fz-k-${i}`);
+    it.series = Array.from({ length: n }, () => ({ r: r == null ? null : Math.round(r), kg: kg == null ? null : r1(kg) }));
+    S.fz.sucio = true; $('fz-linea-' + i).innerHTML = fzLinea(it);
+    if (it.abierto && m[1] === 's') fzFilasMontar(i); else if (it.abierto) it.series.forEach((x, j) => { setCampo(`fz-sr-${i}-${j}`, x.r); setCampo(`fz-sk-${i}-${j}`, x.kg); });
+    return;
+  }
+  m = id.match(/^fz-s([rk])-(\d+)-(\d+)$/);
+  if (m && S.fz) {
+    const it = S.fz.items[+m[2]], x = it?.series[+m[3]]; if (!x) return;
+    const v = numCampo(id);
+    if (m[1] === 'r') x.r = v == null ? null : Math.round(v); else x.kg = v == null ? null : r1(v);
+    S.fz.sucio = true; $('fz-linea-' + m[2]).innerHTML = fzLinea(it);
+  }
+}, true); // en fase de captura: el teclado propio lanza 'input' sin burbujeo
+function fzAnadir(ejId) {
+  if (S.kp) cerrarTeclado();
+  const e = ejDe(ejId); if (!e) return;
+  const ult = fzUltimo(ejId, S.fz.fecha);
+  const series = ult ? ult.series.map(x => ({ r: x.r, kg: x.kg ?? null })) : Array.from({ length: 3 }, () => ({ r: e.medida === 'seg' ? 30 : 10, kg: null }));
+  S.fz.items.push({ ej: e.id, nombre: e.nombre, tipo: e.tipo, medida: e.medida, series, abierto: false });
+  S.fz.sucio = true; pintarSesion();
+}
+function fzQuitar(i) { if (S.kp) cerrarTeclado(); S.fz.items.splice(i, 1); S.fz.sucio = true; pintarSesion(); }
+function fzIrA(f) {
+  if (S.kp) cerrarTeclado();
+  if (f > hoyStr()) f = hoyStr();
+  if (S.fz?.sucio && f !== S.fz.fecha && !confirm('Tienes cambios sin guardar en esta sesión. ¿Cambiar de día igualmente?')) { pintarSesion(); return; }
+  S.fzFecha = f; S.fz = null; pintarSesion();
+}
+function fzMoverDia(n) { fzIrA(addDias(S.fzFecha || hoyStr(), n)); }
+async function fzGuardar() {
+  if (S.kp) cerrarTeclado();
+  const f = S.fz.fecha, previa = S.data.fzSes[f], marca = fuerzaDe(f);
+  if (!S.fz.items.length) {
+    if (!previa) return showToast('Añade al menos un ejercicio', 'ℹ️');
+    if (!confirm(`¿Borrar la sesión del ${fmtFecha(f)}? También se quitará la fuerza de ese día del calendario.`)) return;
+  }
+  for (const it of S.fz.items) {
+    if (!it.series.length || it.series.some(x => !(x.r > 0))) return showToast(`Revisa ${it.medida === 'seg' ? 'los segundos' : 'las repeticiones'} de ${it.nombre}`, '⚠️');
+    if (it.series.some(x => x.kg != null && (x.kg < 0 || x.kg > 500))) return showToast(`Revisa el peso de ${it.nombre}`, '⚠️');
+  }
+  const doc = { fecha: f, ejercicios: S.fz.items.map(it => ({ ej: it.ej, nombre: it.nombre, tipo: it.tipo, medida: it.medida, series: it.series.map(x => (x.kg ? { r: x.r, kg: x.kg } : { r: x.r })) })) };
+  $('fz-guardar').disabled = true;
+  try {
+    if (!S.fz.items.length) await conTiempo(Promise.all([window._fb.del('fuerza_sesiones', f), marca ? window._fb.del(marca._col, marca.id) : null]));
+    else await conTiempo(Promise.all([window._fb.save('fuerza_sesiones', f, doc), marca ? null : window._fb.add('actividades', { fecha: f, tipo: 'fuerza' })]));
+    S.fz.sucio = false;
+    showToast(S.fz.items.length ? 'Sesión guardada' : 'Sesión borrada', '💪');
+    S.fz = null;
+    await refrescar();
+  } catch (e) { errorFb(e, 'guardar'); }
+  $('fz-guardar').disabled = false;
+}
+
+// ── Historial ──
+function pintarFzHistorial() {
+  const dias = new Set([...Object.keys(S.data.fzSes), ...S.data.acts.filter(a => a.tipo === 'fuerza').map(a => a.fecha)]);
+  const ord = [...dias].sort().reverse().slice(0, 60);
+  $('fz-hist').innerHTML = ord.length ? ord.map(f => {
+    const g = S.data.fzSes[f];
+    const det = g ? g.ejercicios.map(x => `${esc(x.nombre)} ${fmtSeries(x.series, x.medida, true)}`).join(' · ') : 'Fuerza marcada, sin detalle';
+    return `<div class="act-row" onclick="fzAbrirDia('${f}')" style="cursor:pointer;"><div class="act-ico">💪</div><div class="act-main"><div class="act-l1">${fmtFecha(f)}${g ? ` <em>· ${g.ejercicios.length} ejercicio${g.ejercicios.length === 1 ? '' : 's'}</em>` : ''}</div><div class="act-l2">${det}</div></div><div class="act-btns"><span style="color:var(--txt3);">›</span></div></div>`;
+  }).join('') : '<div class="empty">Aún no hay sesiones de fuerza</div>';
+}
+
+// ── Progreso por ejercicio ──
+function fzSerieDe(ejId) { // por sesión: peso máximo (o reps/segundos máximos si no lleva peso)
+  return Object.keys(S.data.fzSes).sort().map(f => ({ f, it: S.data.fzSes[f].ejercicios.find(x => x.ej === ejId) })).filter(x => x.it)
+    .map(({ f, it }) => { const kg = Math.max(0, ...it.series.map(x => x.kg || 0)); return { f, kg, r: Math.max(...it.series.map(x => x.r || 0)), medida: it.medida }; });
+}
+function pintarFzProgreso() {
+  const conDatos = S.data.ejercicios.filter(e => Object.values(S.data.fzSes).some(g => g.ejercicios.some(x => x.ej === e.id)));
+  if (!conDatos.find(e => e.id === S.fzProgEj)) S.fzProgEj = conDatos[0]?.id;
+  $('fz-prog-ejs').innerHTML = conDatos.map(e => `<button class="${e.id === S.fzProgEj ? 'on' : ''}" onclick="S.fzProgEj='${e.id}'; pintarFzProgreso()">${esc(e.nombre)}</button>`).join('') || '<div class="hoy-tiny">Guarda alguna sesión para ver tu progreso.</div>';
+  const pts = S.fzProgEj ? fzSerieDe(S.fzProgEj) : [];
+  if (S.charts.fz) { S.charts.fz.destroy(); S.charts.fz = null; }
+  if (!pts.length) { $('fz-prog-res').textContent = ''; $('fz-chart-lbl').textContent = ''; } else {
+    const usaKg = pts.some(p => p.kg > 0), val = p => usaKg ? p.kg : p.r, u = usaKg ? ' kg' : pts[0].medida === 'seg' ? ' s' : ' reps';
+    const d = val(pts[pts.length - 1]) - val(pts[0]), sem = Math.max(1, Math.round((parseISO(pts[pts.length - 1].f) - parseISO(pts[0].f)) / (7 * 864e5)));
+    $('fz-prog-res').innerHTML = `<b>${esc(ejDe(S.fzProgEj)?.nombre || '')}</b>` + (pts.length > 1 ? ` · <span style="color:${d >= 0 ? 'var(--sc)' : 'var(--txt2)'}">${d >= 0 ? '+' : ''}${usaKg ? kgC(d) : d}${u} en ${sem} semana${sem === 1 ? '' : 's'}</span>` : ' · primera sesión');
+    $('fz-chart-lbl').textContent = usaKg ? 'Peso máximo por sesión (kg)' : pts[0].medida === 'seg' ? 'Segundos máximos por sesión' : 'Repeticiones máximas por sesión';
+    pintarLinea('fz', 'fz-chart', pts.map(p => p.f.slice(5)), [{ label: usaKg ? 'Kg' : 'Máximo', data: pts.map(val), borderColor: cv('--ink'), backgroundColor: cv('--sel'), fill: true }]);
+  }
+  const act = ejActivos();
+  $('fz-mis').innerHTML = (act.length ? act.map(e => `<div class="row-item" style="flex-direction:row; justify-content:space-between;"><span>${esc(e.nombre)} <span class="dv-tag">${EJ_TIPO[e.tipo]}${e.medida === 'seg' ? ' · seg' : ''}</span></span><button class="hoy-link" onclick="ejAbrir('${e.id}')">Editar</button></div>`).join('')
+    : '<div class="empty">Aún no tienes ejercicios</div>') + `<button class="btn btn-ghost" style="margin-top:8px;" onclick="ejAbrir()">＋ Nuevo ejercicio</button>`;
+}
+
+// ── Contador de descanso: barra fija encima del menú, pitido y vibración al acabar, pantalla encendida mientras corre ──
+const fmtReloj = sg => `${Math.floor(sg / 60)}:${String(Math.round(sg % 60)).padStart(2, '0')}`;
+async function pantallaEncendida(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !S.wl) { S.wl = await navigator.wakeLock.request('screen'); S.wl.addEventListener?.('release', () => { S.wl = null; }); }
+    if (!on && S.wl) { await S.wl.release(); S.wl = null; }
+  } catch (e) { S.wl = null; } // el navegador puede negarlo (batería baja, etc.): el contador sigue igual
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.ds) { pantallaEncendida(true); descansoTic(); } });
+function pitido() {
+  try {
+    const ctx = S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)());
+    [0, 0.35, 0.7].forEach(t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.value = 0.25; o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.2); });
+  } catch (e) {}
+  try { navigator.vibrate?.([300, 150, 300]); } catch (e) {}
+}
+function descansoIniciar(sg) {
+  try { const ctx = S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)()); ctx.resume?.(); } catch (e) {} // el sonido se desbloquea con este toque
+  S.ds = { fin: Date.now() + sg * 1000 };
+  $('descanso-bar').classList.remove('hidden', 'fin'); document.body.classList.add('ds-on');
+  clearInterval(S.dsInt); S.dsInt = setInterval(descansoTic, 250);
+  pantallaEncendida(true);
+  descansoTic();
+}
+function descansoTic() {
+  if (!S.ds) return;
+  const queda = Math.max(0, Math.ceil((S.ds.fin - Date.now()) / 1000));
+  $('ds-t').textContent = fmtReloj(queda);
+  if (queda <= 0) { pitido(); $('descanso-bar').classList.add('fin'); $('ds-t').textContent = '¡A por la siguiente!'; S.ds = null; clearInterval(S.dsInt); pantallaEncendida(false); setTimeout(() => { if (!S.ds) { $('descanso-bar').classList.add('hidden'); document.body.classList.remove('ds-on'); } }, 4000); }
+}
+function descansoMas(sg) { if (!S.ds) return; S.ds.fin += sg * 1000; descansoTic(); }
+function descansoParar() { S.ds = null; clearInterval(S.dsInt); $('descanso-bar').classList.add('hidden'); document.body.classList.remove('ds-on'); pantallaEncendida(false); }
+
+// ── Crear / editar ejercicios ──
+function ejTipo(t) { S.ej.tipo = t; ['maquina', 'libre', 'corporal'].forEach(k => $('ej-t-' + k).classList.toggle('on', k === t)); }
+function ejMedida(m) { S.ej.medida = m; ['reps', 'seg'].forEach(k => $('ej-m-' + k).classList.toggle('on', k === m)); }
+function ejDescanso(sg) { S.ej.descanso = sg; $('ej-desc').innerHTML = DESC_OPC.map(v => `<button class="${v === sg ? 'on' : ''}" onclick="ejDescanso(${v})">${v} s</button>`).join(''); }
+function ejAbrir(id) {
+  if (S.kp) cerrarTeclado();
+  const e = id ? ejDe(id) : null;
+  S.ej = { id: e?.id || null, tipo: e?.tipo || 'maquina', medida: e?.medida || 'reps', descanso: e?.descanso || DESC_DEF };
+  ejDescanso(S.ej.descanso);
+  $('ej-titulo').textContent = e ? 'Editar ejercicio' : 'Nuevo ejercicio';
+  $('ej-nombre').value = e?.nombre || '';
+  ejTipo(S.ej.tipo); ejMedida(S.ej.medida);
+  $('ej-borrar').style.display = e ? '' : 'none';
+  openModal('modal-ej');
+  setTimeout(() => { if (!e) $('ej-nombre').focus(); }, 50);
+}
+async function ejGuardar() {
+  const nombre = $('ej-nombre').value.trim().replace(/\s+/g, ' ');
+  if (!nombre) return showToast('Ponle un nombre', '⚠️');
+  if (ejActivos().some(e => e.id !== S.ej.id && e.nombre.toLowerCase() === nombre.toLowerCase())) return showToast('Ya tienes un ejercicio con ese nombre', 'ℹ️');
+  const d = { nombre, tipo: S.ej.tipo, medida: S.ej.medida, descanso: S.ej.descanso || DESC_DEF, activo: true };
+  try {
+    let id = S.ej.id;
+    if (id) await conTiempo(window._fb.update('ejercicios', id, d)); else id = await conTiempo(window._fb.add('ejercicios', d));
+    closeModal('modal-ej');
+    showToast(S.ej.id ? 'Ejercicio actualizado' : 'Ejercicio creado', '💪');
+    const nuevo = !S.ej.id;
+    await refrescar();
+    if (nuevo && S.pantalla === 'fuerza' && (S.fzTabAct || 'hoy') === 'hoy' && S.fz) fzAnadir(id);
+  } catch (e) { errorFb(e, 'guardar'); }
+}
+async function ejCrearSugerido(k) {
+  const [nombre, tipo, medida] = EJ_SUGERIDOS[k];
+  try { const id = await conTiempo(window._fb.add('ejercicios', { nombre, tipo, medida, activo: true })); await refrescar(); if (S.fz) fzAnadir(id); }
+  catch (e) { errorFb(e, 'guardar'); }
+}
+async function ejBorrar() {
+  if (!confirm('¿Quitar este ejercicio de tu lista? Las sesiones ya guardadas lo conservan.')) return;
+  try { await conTiempo(window._fb.update('ejercicios', S.ej.id, { activo: false })); closeModal('modal-ej'); showToast('Quitado de tu lista', '🗑️'); await refrescar(); }
+  catch (e) { errorFb(e, 'guardar'); }
 }
 
 function edTipoCambia() { const t = $('ed-tipo').value; $('ed-bici-extra').style.display = 'none'; /* vatios y Zwift ya no se piden; lo guardado se conserva */ $('ed-cardio').style.display = t === 'fuerza' ? 'none' : ''; }
@@ -2157,7 +2564,10 @@ function datosCopia() {
     'Composición': [...d.comp].sort(asc).map(c => ({ 'Fecha': c.fecha, '% Grasa': v(c.grasa_pct), '% Músculo': v(c.musculo_pct) })),
     'Pasos': Object.entries(d.pasos).sort().map(([f, p]) => ({ 'Fecha': f, 'Pasos': p })),
     'Calorías': Object.entries(d.kcal).sort().map(([f, k]) => ({ 'Fecha': f, 'Kcal gastadas': v(k.g), 'Kcal consumidas': v(k.c), 'Balance (gastadas − consumidas)': k.g != null && k.c != null ? k.g - k.c : '' })),
-    'Cerveza': [...d.cerv].sort().map(f => ({ 'Fecha': f, 'Bebió cerveza': 'Sí' }))
+    'Cerveza': [...d.cerv].sort().map(f => ({ 'Fecha': f, 'Bebió cerveza': 'Sí' })),
+    'Fuerza': Object.keys(d.fzSes || {}).sort().flatMap(f => d.fzSes[f].ejercicios.flatMap(x => x.series.map((y, j) => ({
+      'Fecha': f, 'Ejercicio': x.nombre, 'Tipo': EJ_TIPO[x.tipo] || '', 'Serie': j + 1, [x.medida === 'seg' ? 'Segundos' : 'Repeticiones']: y.r, 'Kg': v(y.kg)
+    }))))
   };
 }
 function descargarCopia() {
@@ -2400,6 +2810,7 @@ function generarResumen() {
   L.push(`CAMINATA: ${s.cam.length} ${s.cam.length === 1 ? 'sesión' : 'sesiones'} · ${n(s.kmCam, 1, ' km')} (objetivo ${S.objKm} km) · ${fmtDur(s.minCam)} · FC media ${s.fcCamMedia ? s.fcCamMedia + ' ppm' : 'sin datos'}`);
   L.push(`BICI: ${s.bici.length} ${s.bici.length === 1 ? 'sesión' : 'sesiones'} · ${n(s.kmBici, 1, ' km')} · ${fmtDur(s.minBici)} · vatios medios ${n(s.vatiosMedia, 0, ' W')}`);
   L.push(`FUERZA: ${s.diasFuerza} días (objetivo ${OBJ_FUERZA} por semana)`);
+  Object.keys(S.data.fzSes).filter(f => f >= desde && f <= hasta).sort().forEach(f => L.push(`  · ${fmtFecha(f)}: ` + S.data.fzSes[f].ejercicios.map(x => `${x.nombre} ${fmtSeries(x.series, x.medida)}`).join(' · ')));
   L.push(`CALORÍAS DEL DÍA (${s.diasKcal} de 7 días completos): media gastadas ${s.kgMedia == null ? 'sin datos' : fmtN(s.kgMedia) + ' kcal'} · media consumidas ${s.kcMedia == null ? 'sin datos' : fmtN(s.kcMedia) + ' kcal'} · balance medio ${bal(s.balMedia)}`);
   L.push(`PASOS: media ${s.pasosMedia ? fmtN(s.pasosMedia) : 'sin datos'} /día (${s.pasosDias} días registrados, ${s.dias10k} con ≥10.000)`);
   { let con = 0, tot = 0; for (let f = desde; f <= hasta; f = addDias(f, 1)) if (f >= DESDE_CERVEZA) { tot++; if (S.data.cerv.has(f)) con++; }
@@ -2451,6 +2862,7 @@ function generarResumenDia() {
   const card = acts.filter(a => a.tipo !== 'fuerza');
   L.push('CARDIO: ' + (card.length ? card.map(a => descAct(a) + ` · rodilla ${a.dolor_rodilla ?? '-'} · pie ${a.dolor_pie ?? '-'}` + (a.notas ? ` · "${a.notas}"` : '')).join(' + ') : 'ninguno'));
   L.push(`FUERZA: ${fuerzaDe(f) ? 'hecha' : 'no'} · semana ${fuerzaSemana(f)} de ${OBJ_FUERZA}`);
+  if (S.data.fzSes[f]) S.data.fzSes[f].ejercicios.forEach(x => L.push(`  · ${x.nombre}: ${fmtSeries(x.series, x.medida)}`));
   L.push(`PESO HOY: ${e.peso != null ? fmtKg(e.peso) + ' kg' : 'sin pesar'}`);
   const P = planPeso();
   if (P) planTexto(P).forEach(x => L.push(x));
