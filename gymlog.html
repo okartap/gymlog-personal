@@ -1826,9 +1826,10 @@ async function toggleFuerzaDia(f, btnId) {
 // ════════════════════════════════════════
 const EJ_TIPO = { maquina: 'Máquina', libre: 'Peso libre', corporal: 'Peso corporal' };
 const DESC_OPC = [45, 60, 75, 90, 120], DESC_DEF = 90;
-// Rutina de 4 días (tren superior / inferior). [nombre, tipo, medida, series, reps o segundos, descanso s, nota]
+// Rutina de 4 días (tren superior / inferior). [nombre, tipo, medida, series, reps o segundos, descanso s, nota, desde (nº de veces hecha la rutina antes de incluirlo)]
 const RUTINAS = [
   { id: 'supA', nombre: 'Superior A', dia: 1, items: [
+    ['Dominadas asistidas en máquina', 'maquina', 'reps', 3, 6, 90, 'Kg = ayuda de la máquina · bájala cuando hagas 3×8'],
     ['Press de pecho en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Jalón al pecho', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
     ['Remo sentado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Press de hombro en máquina', 'maquina', 'reps', 2, 10, 60, '10–12 reps'],
     ['Face pull en polea', 'maquina', 'reps', 2, 12, 60, '12–15 reps'], ['Pallof press', 'maquina', 'reps', 3, 10, 45, 'Por lado · antirrotación'] ] },
@@ -1837,6 +1838,8 @@ const RUTINAS = [
     ['Hip thrust', 'maquina', 'reps', 3, 10, 90, 'En máquina o puente de glúteo · 10–12 reps'], ['Prensa a una pierna', 'maquina', 'reps', 2, 10, 60, 'Ligera · por pierna · empieza por la izquierda'],
     ['Abductor en máquina', 'maquina', 'reps', 2, 15, 60, ''], ['Plancha lateral', 'corporal', 'seg', 2, 20, 45, 'Por lado · 20–30 s'] ] },
   { id: 'supB', nombre: 'Superior B', dia: 4, items: [
+    ['Retracción escapular colgado', 'corporal', 'reps', 3, 8, 60, 'Colgado de la barra: sube y baja solo los hombros'],
+    ['Dominadas negativas', 'corporal', 'reps', 3, 3, 90, 'Bajar en 5 s · sube pisando un banco, sin saltar', 2],
     ['Remo a una mano con mancuerna', 'libre', 'reps', 3, 10, 75, 'Por brazo · empieza por la izquierda'], ['Press inclinado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
     ['Jalón agarre neutro', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Elevaciones laterales con mancuerna', 'libre', 'reps', 2, 12, 60, '12–15 reps'],
     ['Curl de bíceps en polea', 'maquina', 'reps', 2, 12, 60, ''], ['Tríceps en polea', 'maquina', 'reps', 2, 12, 60, ''],
@@ -1876,6 +1879,7 @@ function renderFuerza() {
 
 // ── Fotos de los ejercicios (free-exercise-db, dominio público; copiadas en img/ej) ──
 const EJ_IMG = [
+  [/dominadas? asistidas?/, 'band_assisted_pull-up'], [/escapular/, 'scapular_pull-up'], [/dominadas?/, 'pullups'],
   [/press (de )?pecho/, 'leverage_chest_press'], [/press inclinado/, 'leverage_incline_chest_press'], [/press (de )?hombro/, 'leverage_shoulder_press'],
   [/agarre neutro|jal[oó]n.*(estrecho|neutro)/, 'v-bar_pulldown'], [/jal[oó]n/, 'wide-grip_lat_pulldown'], [/remo a una mano|remo.*mancuerna/, 'one-arm_dumbbell_row'], [/remo/, 'seated_cable_rows'],
   [/face pull/, 'face_pull'], [/pallof/, 'pallof_press'], [/prensa/, 'leg_press'], [/curl femoral tumbado|femoral tumbado/, 'lying_leg_curls'], [/curl femoral/, 'seated_leg_curl'],
@@ -1961,7 +1965,7 @@ function fzBloque(it, i) {
   return `<div class="card fz-ej">
     <div class="fz-ej-hd">${fotoEj(it)}<div class="fz-ej-tit"><b>${esc(it.nombre)}</b><span class="dv-tag">${EJ_TIPO[it.tipo] || ''}</span></div><button class="fz-x" onclick="fzQuitar(${i})" aria-label="Quitar ejercicio">✕</button></div>
     <div class="fz-chips2"><button class="fz-reloj" onclick="ejAbrir('${it.ej}')">⏱ Descanso ${fmtReloj(d)}</button>${nota ? `<span class="fz-nota2">${esc(nota)}</span>` : ''}</div>
-    <div class="fz-t fz-th"><span>Serie</span><span>Anterior</span><span>${corp ? 'Lastre' : 'Kg'}</span><span>${seg ? 'Seg' : 'Reps'}</span><span>✓</span></div>
+    <div class="fz-t fz-th"><span>Serie</span><span>Anterior</span><span>${corp ? 'Lastre' : /asistid/i.test(it.nombre) ? 'Ayuda' : 'Kg'}</span><span>${seg ? 'Seg' : 'Reps'}</span><span>✓</span></div>
     ${it.series.map((x, j) => `<div class="fz-t${x.hecho ? ' ok' : ''}" id="fz-f-${i}-${j}">
       <button class="fz-n" onclick="fzQuitarSerie(${i}, ${j})" aria-label="Serie ${j + 1}">${j + 1}</button>
       <button class="fz-ant" onclick="fzCopiarAnt(${i}, ${j})">${ant(j)}</button>
@@ -2030,7 +2034,8 @@ async function fzCargarRutina(rid) {
   if (S.kp) cerrarTeclado();
   const R = RUTINAS.find(r => r.id === rid); if (!R) return;
   const buscar = n => ejActivos().find(e => e.nombre.toLowerCase() === n.toLowerCase());
-  const faltan = R.items.filter(x => !buscar(x[0]));
+  const vecesR = Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].rutina === R.nombre).length;
+  const faltan = R.items.filter(x => !buscar(x[0]) && !(x[7] && vecesR < x[7]));
   try {
     if (faltan.length) {
       await conTiempo(Promise.all(faltan.map(([nombre, tipo, medida, , , descanso, nota]) => window._fb.add('ejercicios', { nombre, tipo, medida, descanso, nota: nota || '', activo: true }))));
@@ -2039,7 +2044,9 @@ async function fzCargarRutina(rid) {
   } catch (e) { return errorFb(e, 'guardar'); }
   const enSesion = new Set(S.fz.items.map(x => x.ej));
   let n = 0;
-  R.items.forEach(([nombre, , , series, reps]) => {
+  const vecesRutina = Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].rutina === R.nombre).length;
+  R.items.forEach(([nombre, , , series, reps, , , desde]) => {
+    if (desde && vecesRutina < desde) return; // p. ej. dominadas negativas: desde la 3.ª vez que haces la rutina
     const e = buscar(nombre); if (!e || enSesion.has(e.id)) return;
     const veces = Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].ejercicios.some(x => x.ej === e.id)).length;
     S.fz.items.push({ ej: e.id, nombre: e.nombre, tipo: e.tipo, medida: e.medida, series: nuevasSeries(e, veces < 2 ? Math.min(2, series) : series, reps) });
@@ -2105,7 +2112,7 @@ function pintarFzHistorial() {
 // ── Progreso por ejercicio ──
 function fzSerieDe(ejId) { // por sesión: peso máximo (o reps/segundos máximos si no lleva peso)
   return Object.keys(S.data.fzSes).sort().map(f => ({ f, it: S.data.fzSes[f].ejercicios.find(x => x.ej === ejId) })).filter(x => x.it)
-    .map(({ f, it }) => { const kg = Math.max(0, ...it.series.map(x => x.kg || 0)); return { f, kg, r: Math.max(...it.series.map(x => x.r || 0)), medida: it.medida }; });
+    .map(({ f, it }) => { const ks = it.series.map(x => x.kg || 0).filter(k => k > 0), kg = /asistid/i.test(it.nombre) ? (ks.length ? Math.min(...ks) : 0) : Math.max(0, ...ks); return { f, kg, r: Math.max(...it.series.map(x => x.r || 0)), medida: it.medida }; });
 }
 function pintarFzProgreso() {
   const conDatos = S.data.ejercicios.filter(e => Object.values(S.data.fzSes).some(g => g.ejercicios.some(x => x.ej === e.id)));
@@ -2116,9 +2123,11 @@ function pintarFzProgreso() {
   if (S.charts.fz) { S.charts.fz.destroy(); S.charts.fz = null; }
   if (!pts.length) { $('fz-prog-res').textContent = ''; $('fz-chart-lbl').textContent = ''; } else {
     const usaKg = pts.some(p => p.kg > 0), val = p => usaKg ? p.kg : p.r, u = usaKg ? ' kg' : pts[0].medida === 'seg' ? ' s' : ' reps';
+    const asistido = usaKg && /asistid/i.test(ejDe(S.fzProgEj)?.nombre || ''); // la ayuda de la máquina: cuanto menos, mejor
     const d = val(pts[pts.length - 1]) - val(pts[0]), sem = Math.max(1, Math.round((parseISO(pts[pts.length - 1].f) - parseISO(pts[0].f)) / (7 * 864e5)));
-    $('fz-prog-res').innerHTML = `<b>${esc(ejDe(S.fzProgEj)?.nombre || '')}</b>` + (pts.length > 1 ? ` · <span style="color:${d >= 0 ? 'var(--sc)' : 'var(--txt2)'}">${d >= 0 ? '+' : ''}${usaKg ? kgC(d) : d}${u} en ${sem} semana${sem === 1 ? '' : 's'}</span>` : ' · primera sesión');
-    $('fz-chart-lbl').textContent = usaKg ? 'Peso máximo por sesión (kg)' : pts[0].medida === 'seg' ? 'Segundos máximos por sesión' : 'Repeticiones máximas por sesión';
+    const mejora = asistido ? d <= 0 : d >= 0, txtD = asistido ? `${d <= 0 ? '−' : '+'}${kgC(Math.abs(d))} kg de ayuda` : `${d >= 0 ? '+' : ''}${usaKg ? kgC(d) : d}${u}`;
+    $('fz-prog-res').innerHTML = `<b>${esc(ejDe(S.fzProgEj)?.nombre || '')}</b>` + (pts.length > 1 ? ` · <span style="color:${mejora ? 'var(--sc)' : 'var(--txt2)'}">${txtD} en ${sem} semana${sem === 1 ? '' : 's'}</span>` : ' · primera sesión');
+    $('fz-chart-lbl').textContent = asistido ? 'Ayuda de la máquina por sesión (kg) · cuanto menos, mejor' : usaKg ? 'Peso máximo por sesión (kg)' : pts[0].medida === 'seg' ? 'Segundos máximos por sesión' : 'Repeticiones máximas por sesión';
     pintarLinea('fz', 'fz-chart', pts.map(p => p.f.slice(5)), [{ label: usaKg ? 'Kg' : 'Máximo', data: pts.map(val), borderColor: cv('--ink'), backgroundColor: cv('--sel'), fill: true }]);
   }
   const act = ejActivos();
