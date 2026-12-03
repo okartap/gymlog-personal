@@ -223,8 +223,11 @@ body { text-align:center; }
 .rc { position:relative; }
 .bici-dot { position:absolute; right:-2px; top:-2px; width:10px; height:10px; border-radius:50%; background:var(--bg2); border:2px solid var(--ink); }
 .rc:not(.hab) .bici-dot { width:8px; height:8px; right:0; top:0; border-width:1.5px; }
-.hoy-hd { flex-direction:row !important; gap:12px !important; padding-bottom:12px !important; }
-.hoy-hd .logo-mini { width:40px; height:40px; flex:none; }
+.hoy-hd { flex-direction:column !important; align-items:center !important; gap:0 !important; padding-bottom:10px !important; }
+.hoy-hd .logo-hd { width:100%; display:flex; flex-direction:column; align-items:center; }
+.hoy-hd .logo-hd svg { width:220px; height:100px; display:block; }
+.hoy-hd .logo-hd text { font-family:'Syne',sans-serif; font-weight:800; font-size:34px; letter-spacing:5px; fill:var(--txt); }
+.hoy-hd .logo-hd .page-sub { text-align:center !important; margin-top:2px; }
 .hoy-hd { position:relative; }
 .tema-btn { position:absolute; right:16px; top:calc(env(safe-area-inset-top) + 14px); width:36px; height:36px; border-radius:50%; border:1px solid var(--border2); background:var(--bg2); color:var(--txt); font-size:16px; cursor:pointer; }
 .hoy-hd .page-title, .hoy-hd .page-sub { text-align:left; }
@@ -347,6 +350,27 @@ body.kp-on { padding-bottom:300px; }
 #peso-historial .row-item { flex-direction:row; justify-content:space-between; padding:6px 0; }
 #cal-dias, #cal-grid { max-width:280px; gap:3px !important; }
 .inp.vacio { color:var(--txt3); }
+.dv-vista { margin:0 12px 6px; }
+.dv-nav-fila { display:flex; align-items:center; gap:8px; }
+.dv-nav-fila .fecha-sel { flex:1; }
+.dv-flecha { background:var(--bg3); border:1px solid var(--border); color:var(--txt); border-radius:10px; width:38px; height:34px; font-size:20px; cursor:pointer; flex:none; }
+.dv-flecha:disabled { opacity:.3; }
+.dv-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13px; }
+.dv-hd b { font-weight:600; }
+.dv-tag { display:inline-block; font-size:10px; padding:1px 6px; border-radius:6px; background:var(--bg4); color:var(--txt2); margin-left:4px; font-weight:400; }
+.dv-est { font-size:11px; color:var(--txt3); }
+.dv-est.ok { color:var(--sc); }
+.dv-cerv { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; color:var(--txt2); margin-top:2px; }
+.dv-cerv .seg { margin:0; flex:none; }
+.dv-cerv .seg button { padding:5px 12px; }
+.dv-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 12px 8px; }
+.dv-btn { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:16px 6px; color:var(--txt); display:flex; flex-direction:column; align-items:center; gap:4px; font-family:inherit; font-size:14px; cursor:pointer; }
+.dv-btn b { font-weight:600; }
+.dv-ico { font-size:24px; }
+.dv-tipos { margin:0 0 8px; }
+.dv-tipos button { padding:5px 12px; }
+.dv-add { width:100%; background:none; border:1px dashed var(--border2); color:var(--txt2); border-radius:10px; padding:8px; font-family:inherit; font-size:13px; cursor:pointer; }
+#m-cards .card { margin:0 0 8px; padding:10px 0 0; border:none; background:none; }
 .pv-seg { margin-bottom:6px; gap:4px; }
 .pv-seg button { padding:4px 10px; font-size:11px; }
 .cal-card .leyenda { margin-top:6px; gap:4px 10px; }
@@ -363,71 +387,39 @@ body.kp-on { padding-bottom:300px; }
     <div class="page-header">
       <div>
         <div class="page-title">Datos</div>
-        <div class="page-sub">Peso · Composición · Entreno</div>
+        <div class="page-sub">Cuerpo · día · entrenos</div>
       </div>
       <button class="btn btn-sm btn-ghost" onclick="abrirHistorial()">Historial</button>
     </div>
 
-    <div class="card hoy-c" id="reg-card">
-      <div class="hoy-fila">
-        <div style="text-align:left;"><div style="font-weight:600; font-size:14px;">📝 Registro de ayer</div><div class="hoy-tiny" id="reg-dia"></div></div>
-        <div class="reg-cnt" id="reg-cnt">0/4</div>
-      </div>
-      <div class="chips" id="reg-chips"></div>
-      <div class="hoy-tiny" id="reg-bal" style="margin:-2px 0 10px;"></div>
-      <div class="hoy-tiny" id="tdee-hoy" style="margin:-2px 0 10px;"></div>
-      <button class="btn btn-primary" id="reg-btn" onclick="abrirRegistro()">Completar registro</button>
-      <button class="btn btn-ghost" id="reg-res" style="margin-top:8px; display:none;" onclick="abrirResumenDia()">📋 Resumen del día para Claude</button>
-      <div class="hoy-fila" style="margin-top:10px;">
-        <button class="hoy-link" onclick="abrirPasosLote()">📅 Otro día…</button>
-        <button class="hoy-link" onclick="abrirResumen()">📋 Resumen semanal</button>
-      </div>
+    <div class="seg dv-vista">
+      <button id="dv-v-dia" onclick="datosVista('dia')">Por día</button>
+      <button id="dv-v-tipo" onclick="datosVista('tipo')">Por tipo</button>
     </div>
+    <div class="hoy-tiny" id="dv-tdee" style="text-align:center; margin:0 16px 8px;"></div>
 
-
-    <div class="sec-label">Peso y composición</div>
-    <div class="card">
-      <div class="input-wrap"><div class="fecha-sel" id="fs-peso"></div></div>
-      <div class="row3">
-        <div class="input-wrap"><label>Peso kg</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="nuevo-peso"></div>
-        <div class="input-wrap"><label>% Grasa</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="comp-grasa"></div>
-        <div class="input-wrap"><label>% Músculo</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="comp-musculo"></div>
-      </div>
-      <button class="btn btn-primary" onclick="guardarPeso()">Guardar</button>
-    </div>
-
-    <div class="sec-label">Entreno</div>
-    <div class="tipo-grid">
-      <div class="tipo-btn selected" id="tipo-caminar" onclick="elegirTipo('caminar')"><div class="ico">🚶</div>Caminar</div>
-      <div class="tipo-btn" id="tipo-bici" onclick="elegirTipo('bici')"><div class="ico">🚴</div>Bici (Zwift)</div>
-      <div class="tipo-btn" id="tipo-fuerza" onclick="elegirTipo('fuerza')"><div class="ico">💪</div>Fuerza</div>
-    </div>
-
-    <div class="card">
-      <div class="input-wrap"><div class="fecha-sel" id="fs-act"></div></div>
-      <div id="act-fz-nota" class="hoy-tiny" style="display:none; margin:-2px 0 8px;">La fuerza solo se marca como hecha: elige el día y guarda.</div>
-      <div id="act-cardio">
-      <div class="input-wrap"><label>Duración</label><div class="fecha-sel dur-sel" id="ds-act"></div></div>
-      <div class="row3">
-        <div class="input-wrap"><label>Km</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="act-distancia"></div>
-        <div class="input-wrap"><label>Kcal</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="act-calorias"></div>
-        <div class="input-wrap"><label>FC media</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="act-fc"></div>
-      </div>
-
-      <div id="act-bici-extra" style="display:none;">
-        <div class="row2">
-          <div class="input-wrap"><label>Vatios</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="act-vatios"></div>
-          <div class="input-wrap"><label>Entreno Zwift</label><input type="text" class="inp" id="act-zwift" placeholder="Programa"></div>
+    <!-- Versión A: todo por día -->
+    <div id="dv-dia">
+      <div class="card">
+        <div class="dv-nav-fila">
+          <button class="dv-flecha" onclick="dvMoverDia(-1)" aria-label="Día anterior">‹</button>
+          <div class="fecha-sel" id="d-fecha"></div>
+          <button class="dv-flecha" id="d-sig" onclick="dvMoverDia(1)" aria-label="Día siguiente">›</button>
         </div>
+        <div class="hoy-tiny" id="d-nota" style="text-align:center; margin-top:6px;"></div>
       </div>
+      <div id="d-cards"></div>
+      <div style="padding:0 12px 8px;"><button class="btn btn-primary" id="d-guardar" onclick="dvGuardar('d')">Guardar día</button></div>
+    </div>
 
-      <div class="row3">
-        <div class="input-wrap"><label>Rodilla izq.</label><select class="inp" id="act-dolor-rodilla"></select></div>
-        <div class="input-wrap"><label>Pie dcho.</label><select class="inp" id="act-dolor-pie"></select></div>
-        <div class="input-wrap"><label>Notas</label><input type="text" class="inp" id="act-notas" placeholder="Ruta…"></div>
+    <!-- Versión B: un botón por tipo -->
+    <div id="dv-tipo">
+      <div class="dv-grid">
+        <button class="dv-btn" onclick="dvAbrir('cuerpo')"><span class="dv-ico">⚖️</span><b>Cuerpo</b><span class="dv-est" id="b-est-cuerpo"></span></button>
+        <button class="dv-btn" onclick="dvAbrir('dia')"><span class="dv-ico">👟</span><b>Pasos y kcal</b><span class="dv-est" id="b-est-dia"></span></button>
+        <button class="dv-btn" onclick="dvAbrir('cardio')"><span class="dv-ico">🚶</span><b>Cardio</b><span class="dv-est" id="b-est-cardio"></span></button>
+        <button class="dv-btn" onclick="dvAbrir('fuerza')"><span class="dv-ico">💪</span><b>Fuerza</b><span class="dv-est" id="b-est-fuerza"></span></button>
       </div>
-      </div>
-      <button class="btn btn-green" id="act-guardar" onclick="guardarActividad()">Guardar actividad</button>
     </div>
 
     <div class="sec-label">Últimas actividades</div>
@@ -511,9 +503,12 @@ body.kp-on { padding-bottom:300px; }
   <div id="screen-stats" class="screen active">
     <div class="page-header hoy-hd">
       <button class="tema-btn" id="tema-btn" onclick="alternarTema()" title="Cambiar entre azul noche y café">◐</button>
-      <svg class="logo-mini" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="34" fill="none" stroke="var(--bg4)" stroke-width="7"/><polyline points="24,56 40,56 47,42 57,72 65,36 72,56 86,56" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div>
-        <div class="page-title">Entreno</div>
+      <div class="logo-hd">
+        <svg viewBox="0 0 240 110" aria-label="Entreno" role="img">
+          <circle cx="120" cy="55" r="50" fill="none" stroke="var(--bg2)" stroke-width="7"/>
+          <polyline points="74,57 98,57 108,36 122,79 134,25 144,57 166,57" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="120" y="67" text-anchor="middle">ENTRENO</text>
+        </svg>
         <div class="page-sub" id="hoy-fecha"></div>
       </div>
     </div>
@@ -723,6 +718,20 @@ body.kp-on { padding-bottom:300px; }
   </button>
 </nav>
 
+<!-- Ventana de datos (versión por tipo) -->
+<div id="modal-datos" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="m-titulo"></div>
+    <div class="input-wrap"><div class="fecha-sel" id="m-fecha"></div></div>
+    <div id="m-cards"></div>
+    <div class="row2" style="margin-top:6px;" id="m-botones">
+      <button class="btn btn-ghost" onclick="closeModal('modal-datos')">Cancelar</button>
+      <button class="btn btn-primary" id="m-guardar" onclick="dvGuardar('m')">Guardar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal historial -->
 <div id="modal-historial" class="modal-overlay hidden">
   <div class="modal-sheet">
@@ -812,7 +821,7 @@ body.kp-on { padding-bottom:300px; }
       <div class="input-wrap"><label>Dolor rodilla izq. (0-10)</label><select class="inp" id="ed-dolor-rodilla"></select></div>
       <div class="input-wrap"><label>Dolor pie dcho. (0-10)</label><select class="inp" id="ed-dolor-pie"></select></div>
     </div>
-    <div class="input-wrap"><label>Notas</label><input type="text" class="inp" id="ed-notas"></div>
+    <div class="input-wrap" style="display:none;"><label>Notas</label><input type="text" class="inp" id="ed-notas"></div>
     </div>
     <div style="display:flex; gap:10px; margin-top:6px;">
       <button class="btn btn-ghost" onclick="closeModal('modal-editar')">Cancelar</button>
@@ -868,13 +877,17 @@ const closeModal = id => { $(id).classList.add('hidden'); if (S.kp) cerrarTeclad
 const KP_GRUPOS = [
   { ids: ['rg-pasos', 'rg-kg', 'rg-kc', 'rg-peso'] },
   { ids: ['pl-input', 'pl-kg', 'pl-kc'], fin: () => pasosLoteIr(-1) }, // último dato del día → día anterior
-  { ids: ['act-distancia', 'act-calorias', 'act-fc', 'act-vatios'] },
   { ids: ['ed-distancia', 'ed-calorias', 'ed-fc', 'ed-vatios'] },
-  { ids: ['nuevo-peso', 'comp-grasa', 'comp-musculo'], fin: () => { cerrarTeclado(); guardarPeso(); } },
   { ids: ['peso-objetivo'] }, { ids: ['obj-km'] }
 ];
 // Casillas con decimales (cuántos admite); el resto, números enteros
-const KP_DEC = { 'rg-peso': 1, 'nuevo-peso': 1, 'comp-grasa': 1, 'comp-musculo': 1, 'peso-objetivo': 1, 'act-distancia': 2, 'ed-distancia': 2 };
+const KP_DEC = { 'rg-peso': 1, 'peso-objetivo': 1, 'ed-distancia': 2 };
+// Casillas de la pantalla Datos (d = versión por día, m = ventana de la versión por tipo)
+['d', 'm'].forEach(p => {
+  KP_GRUPOS.push({ ids: [p + '-peso', p + '-grasa', p + '-musc'] }, { ids: [p + '-pasos', p + '-kg', p + '-kc'] },
+    { ids: [p + '-km1', p + '-kcal1', p + '-fc1'] }, { ids: [p + '-km2', p + '-kcal2', p + '-fc2'] });
+  Object.assign(KP_DEC, { [p + '-peso']: 1, [p + '-grasa']: 1, [p + '-musc']: 1, [p + '-km1']: 2, [p + '-km2']: 2 });
+});
 const numCampo = id => num(getCampo(id).replace(',', '.'));
 function getCampo(id) { return $(id).dataset.raw ?? ''; } // valor sin puntos de miles; el peso con coma decimal
 function setCampo(id, v) {
@@ -1102,7 +1115,7 @@ function irAActividad() { goTo('actividad'); }
 function renderPantalla(p) {
   try {
     if (!S.data) return;
-    if (p === 'actividad') { renderActividad(); pintarRegistro(); renderRecientes(); }
+    if (p === 'actividad') { renderDatos(); renderRecientes(); }
     if (p === 'peso') renderPeso();
     if (p === 'stats') { renderInicio(); renderStats(); }
     if (p === 'fuerza') pintarFuerza();
@@ -1464,76 +1477,217 @@ async function guardarPasosLote() {
 function opcionesDolor() {
   return '<option value="">—</option>' + Array.from({ length: 11 }, (_, i) => `<option value="${i}">${i}</option>`).join('');
 }
-function renderActividad() {
-  if (!$('act-dolor-rodilla').options.length) {
-    $('act-dolor-rodilla').innerHTML = opcionesDolor();
-    $('act-dolor-pie').innerHTML = opcionesDolor();
-    ['act-dolor-rodilla', 'act-dolor-pie'].forEach(id => $(id).addEventListener('change', () => marcarVacio($(id))));
-    $('act-dolor-rodilla').value = ''; $('act-dolor-pie').value = ''; marcarVacio($('act-dolor-rodilla')); marcarVacio($('act-dolor-pie'));
-  }
-  if (!$('ds-act').children.length) montarDurSel('ds-act', null);
-  montarFechaSel('fs-act', hoyStr());
-  montarFechaSel('fs-peso', hoyStr());
+// ════════════════════════════════════════
+// PANTALLA DATOS: dos versiones (A = todo por día, B = un botón por tipo)
+// Días por defecto: cuerpo y entrenos = hoy; pasos, kcal y cerveza = ayer. Máximo 2 cardios al día.
+// ════════════════════════════════════════
+const MAX_CARDIO = 2;
+function leerDatosVista() {
+  if (S.datosVista) return S.datosVista;
+  try { return localStorage.getItem('datosVista') === 'tipo' ? 'tipo' : 'dia'; } catch (e) { return 'dia'; }
 }
-function elegirTipo(t) {
-  S.tipo = t;
-  $('tipo-caminar').classList.toggle('selected', t === 'caminar');
-  $('tipo-bici').classList.toggle('selected', t === 'bici');
-  $('tipo-fuerza').classList.toggle('selected', t === 'fuerza');
-  $('act-bici-extra').style.display = t === 'bici' ? 'block' : 'none';
-  $('act-cardio').style.display = t === 'fuerza' ? 'none' : '';
-  $('act-fz-nota').style.display = t === 'fuerza' ? '' : 'none';
-  $('act-guardar').textContent = t === 'fuerza' ? 'Marcar fuerza como hecha' : 'Guardar actividad';
+function datosVista(v) { S.datosVista = v; try { localStorage.setItem('datosVista', v); } catch (e) {} if (S.kp) cerrarTeclado(); renderDatos(); }
+const cardiosDe = f => S.data.acts.filter(a => a.fecha === f && a.tipo !== 'fuerza').sort((a, b) => (a._ts || 0) - (b._ts || 0));
+const pesoDe = f => S.data.pesos.find(p => p.fecha === f);
+const compDe = f => S.data.comp.find(c => c.fecha === f);
+function diaDe(f) { const k = S.data.kcal[f] || {}; return { pasos: S.data.pasos[f] ?? null, g: k.g ?? null, c: k.c ?? null, cerv: S.data.cerv.has(f) }; }
+
+function renderDatos() {
+  const v = leerDatosVista();
+  $('dv-v-dia').classList.toggle('on', v === 'dia'); $('dv-v-tipo').classList.toggle('on', v === 'tipo');
+  $('dv-dia').style.display = v === 'dia' ? '' : 'none'; $('dv-tipo').style.display = v === 'tipo' ? '' : 'none';
+  const t = tdeeTexto(calcTDEE(), true);
+  $('dv-tdee').textContent = t || ''; $('dv-tdee').style.display = t ? '' : 'none';
+  if (v === 'dia') pintarDatosDia(); else pintarDatosTipo();
 }
 
-async function guardarActividad() {
-  if (S.tipo === 'fuerza') {
-    const fecha = leerFechaSel('fs-act');
-    if (fuerzaDe(fecha)) { showToast('Ese día ya tiene la fuerza marcada', 'ℹ️'); return; }
-    $('act-guardar').disabled = true;
-    try {
-      await conTiempo(window._fb.add('actividades', { fecha, tipo: 'fuerza' }));
-      montarFechaSel('fs-act', hoyStr());
-      showToast('Fuerza marcada como hecha', '💪');
-      await refrescar();
-    } catch (e) { errorFb(e, 'guardar'); }
-    $('act-guardar').disabled = false;
-    return;
+// ── Tarjetas (las usan las dos versiones; pre = 'd' o 'm') ──
+const campo = (pre, id, lbl) => `<div class="input-wrap"><label>${lbl}</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="${pre}-${id}"></div>`;
+const estado = ok => `<span class="dv-est${ok ? ' ok' : ''}">${ok ? '● hecho' : '○ falta'}</span>`;
+function tarjetaCuerpo(pre, f, conCabecera) {
+  const ok = !!pesoDe(f);
+  return `<div class="card">${conCabecera ? `<div class="dv-hd"><span>⚖️ <b>Cuerpo</b><span class="dv-tag">${fmtFecha(f)}</span></span>${estado(ok)}</div>` : ''}
+    <div class="row3">${campo(pre, 'peso', 'Peso kg')}${campo(pre, 'grasa', '% Grasa')}${campo(pre, 'musc', '% Músculo')}</div></div>`;
+}
+function tarjetaDia(pre, f, conCabecera) {
+  const d = diaDe(f), ok = d.pasos != null && d.g != null && d.c != null;
+  return `<div class="card">${conCabecera ? `<div class="dv-hd"><span>👟 <b>Día</b><span class="dv-tag">${fmtFecha(f)}</span></span>${estado(ok)}</div>` : ''}
+    <div class="row3">${campo(pre, 'pasos', 'Pasos')}${campo(pre, 'kg', 'Kcal gastadas')}${campo(pre, 'kc', 'Kcal consumidas')}</div>
+    ${f >= DESDE_CERVEZA ? `<div class="dv-cerv"><span>🍺 ¿Cerveza?</span><div class="seg"><button id="${pre}-cerv-no" onclick="dvCerv('${pre}', false)">No</button><button id="${pre}-cerv-si" onclick="dvCerv('${pre}', true)">Sí</button></div></div>` : ''}</div>`;
+}
+function formCardio(pre, n) {
+  return `<div class="seg dv-tipos"><button id="${pre}-t${n}-caminar" onclick="dvTipo('${pre}', ${n}, 'caminar')">🚶 Caminar</button><button id="${pre}-t${n}-bici" onclick="dvTipo('${pre}', ${n}, 'bici')">🚴 Bici</button></div>
+    <div class="input-wrap"><label>Duración</label><div class="fecha-sel dur-sel" id="${pre}-dur${n}"></div></div>
+    <div class="row3">${campo(pre, 'km' + n, 'Km')}${campo(pre, 'kcal' + n, 'Kcal')}${campo(pre, 'fc' + n, 'FC media')}</div>
+    <div class="row2"><div class="input-wrap"><label>Rodilla izq.</label><select class="inp" id="${pre}-rod${n}">${opcionesDolor()}</select></div>
+      <div class="input-wrap"><label>Pie dcho.</label><select class="inp" id="${pre}-pie${n}">${opcionesDolor()}</select></div></div>`;
+}
+function tarjetasCardio(pre, f, conCabecera) {
+  const hechos = cardiosDe(f), html = [];
+  hechos.slice(0, MAX_CARDIO).forEach((a, i) => html.push(`<div class="card">${conCabecera ? `<div class="dv-hd"><span>${a.tipo === 'bici' ? '🚴' : '🚶'} <b>Cardio ${i + 1}</b><span class="dv-tag">${fmtFecha(f)}</span></span>${estado(true)}</div>` : ''}<div class="lista">${itemActividad(a, true)}</div></div>`));
+  const n = hechos.length + 1;
+  if (n <= MAX_CARDIO) {
+    const abierto = hechos.length === 0 || S.dvAbierto?.[pre] === f;
+    html.push(`<div class="card">${conCabecera ? `<div class="dv-hd"><span>🚶 <b>Cardio ${n}</b><span class="dv-tag">${fmtFecha(f)}</span></span>${abierto ? estado(false) : ''}</div>` : ''}
+      ${abierto ? formCardio(pre, n) : `<button class="dv-add" onclick="S.dvAbierto = { ...(S.dvAbierto || {}), ${pre}: '${f}' }; dvRepintar('${pre}')">＋ Añadir cardio ${n}</button>`}</div>`);
+  } else if (!conCabecera) html.push(`<div class="hoy-tiny" style="text-align:center;">Ya tienes ${MAX_CARDIO} sesiones de cardio este día.</div>`);
+  S.dvCardioN = S.dvCardioN || {}; S.dvCardioN[pre] = n <= MAX_CARDIO && (hechos.length === 0 || S.dvAbierto?.[pre] === f) ? n : 0;
+  return html.join('');
+}
+function tarjetaFuerza(pre, f, conCabecera) {
+  const h = !!fuerzaDe(f);
+  return `<div class="card">${conCabecera ? `<div class="dv-hd"><span>💪 <b>Fuerza</b><span class="dv-tag">${fmtFecha(f)}</span></span>${estado(h)}</div>` : ''}
+    <button class="btn ${h ? 'btn-ghost' : 'btn-green'}" id="${pre}-fz" onclick="toggleFuerzaDia('${f}', '${pre}-fz')">${h ? '✓ Fuerza hecha · toca para desmarcar' : '💪 Marcar fuerza hecha'}</button>
+    <div class="hoy-tiny" style="text-align:center; margin-top:6px;">El detalle de ejercicios, series y pesos irá en la pantalla Fuerza.</div></div>`;
+}
+// Rellena las casillas con lo ya guardado y prepara selectores
+function dvRellenar(pre, F) {
+  if ($(pre + '-peso')) {
+    const p = pesoDe(F.cuerpo), c = compDe(F.cuerpo);
+    setCampo(pre + '-peso', p ? p.kg : null); setCampo(pre + '-grasa', c?.grasa_pct ?? null); setCampo(pre + '-musc', c?.musculo_pct ?? null);
   }
-  const duracion = leerDurSel('ds-act');
-  if (!duracion || duracion <= 0) { showToast('Añade la duración', '⚠️'); return; }
-  const fecha = leerFechaSel('fs-act');
-  const dato = {
-    fecha, tipo: S.tipo, duracion,
-    distancia: numCampo('act-distancia'),
-    calorias: numCampo('act-calorias'),
-    fc_media: numCampo('act-fc'),
-    dolor_rodilla: $('act-dolor-rodilla').value === '' ? null : parseInt($('act-dolor-rodilla').value),
-    dolor_pie: $('act-dolor-pie').value === '' ? null : parseInt($('act-dolor-pie').value),
-    notas: $('act-notas').value.trim() || null
-  };
-  if (S.tipo === 'bici') {
-    dato.vatios = numCampo('act-vatios');
-    dato.zwift = $('act-zwift').value.trim() || null;
+  if ($(pre + '-pasos')) {
+    const d = diaDe(F.dia);
+    setCampo(pre + '-pasos', d.pasos); setCampo(pre + '-kg', d.g); setCampo(pre + '-kc', d.c);
+    S.dvCerv = S.dvCerv || {}; S.dvCerv[pre] = d.cerv; dvCerv(pre, d.cerv);
   }
-  Object.keys(dato).forEach(k => dato[k] === null && delete dato[k]);
+  const n = S.dvCardioN?.[pre];
+  if (n && $(pre + '-dur' + n)) {
+    montarDurSel(pre + '-dur' + n, null);
+    [pre + '-rod' + n, pre + '-pie' + n].forEach(id => { $(id).value = ''; marcarVacio($(id)); $(id).addEventListener('change', () => marcarVacio($(id))); });
+    S.dvTipo = S.dvTipo || {}; dvTipo(pre, n, S.dvTipo[pre] || 'caminar');
+  }
+}
+function dvCerv(pre, v) {
+  S.dvCerv = S.dvCerv || {}; S.dvCerv[pre] = v;
+  $(pre + '-cerv-si')?.classList.toggle('on', v); $(pre + '-cerv-no')?.classList.toggle('on', !v);
+}
+function dvTipo(pre, n, t) {
+  S.dvTipo = S.dvTipo || {}; S.dvTipo[pre] = t;
+  $(`${pre}-t${n}-caminar`)?.classList.toggle('on', t === 'caminar'); $(`${pre}-t${n}-bici`)?.classList.toggle('on', t === 'bici');
+}
+function dvRepintar(pre) { if (pre === 'd') pintarDatosDia(); else pintarModalDatos(); }
 
-  $('act-guardar').disabled = true;
+// ── Versión A: todo por día ──
+function pintarDatosDia() {
+  const hoy = hoyStr();
+  if (!S.dvDia || S.dvDia > hoy) S.dvDia = hoy;
+  const D = S.dvDia, F = { cuerpo: D, dia: addDias(D, -1), ent: D };
+  montarFechaSel('d-fecha', D, () => { S.dvDia = leerFechaSel('d-fecha'); if (S.dvDia > hoy) S.dvDia = hoy; pintarDatosDia(); });
+  $('d-fecha').querySelector('input').max = hoy;
+  $('d-sig').disabled = D >= hoy;
+  $('d-nota').textContent = `Cuerpo y entrenos: ${fmtFecha(F.cuerpo)} · Pasos, kcal y cerveza: ${fmtFecha(F.dia)}`;
+  $('d-cards').innerHTML = tarjetaCuerpo('d', F.cuerpo, true) + tarjetaDia('d', F.dia, true) + tarjetasCardio('d', F.ent, true) + tarjetaFuerza('d', F.ent, true);
+  dvRellenar('d', F);
+}
+function dvMoverDia(n) { if (S.kp) cerrarTeclado(); S.dvDia = addDias(S.dvDia || hoyStr(), n); if (S.dvDia > hoyStr()) S.dvDia = hoyStr(); pintarDatosDia(); }
+
+// ── Versión B: un botón por tipo ──
+function pintarDatosTipo() {
+  const hoy = hoyStr(), ayer = addDias(hoy, -1), d = diaDe(ayer), nc = cardiosDe(hoy).length;
+  const est = (id, ok, txt) => { $(id).textContent = txt; $(id).classList.toggle('ok', ok); };
+  est('b-est-cuerpo', !!pesoDe(hoy), pesoDe(hoy) ? `hoy ✓ ${fmtKg(pesoDe(hoy).kg)} kg` : 'hoy · pendiente');
+  est('b-est-dia', d.pasos != null && d.g != null && d.c != null, d.pasos != null && d.g != null && d.c != null ? 'ayer ✓' : 'ayer · falta');
+  est('b-est-cardio', nc > 0, `${nc} de ${MAX_CARDIO} hoy`);
+  est('b-est-fuerza', !!fuerzaDe(hoy), fuerzaDe(hoy) ? 'hoy ✓' : 'hoy · pendiente');
+}
+const DV_TIT = { cuerpo: '⚖️ Cuerpo', dia: '👟 Pasos y kcal', cardio: '🚶 Cardio', fuerza: '💪 Fuerza' };
+function dvAbrir(tipo) {
+  S.dvM = { tipo, fecha: tipo === 'dia' ? addDias(hoyStr(), -1) : hoyStr() };
+  S.dvAbierto = { ...(S.dvAbierto || {}), m: null };
+  $('m-titulo').textContent = DV_TIT[tipo];
+  montarFechaSel('m-fecha', S.dvM.fecha, () => { if (S.kp) cerrarTeclado(); S.dvM.fecha = leerFechaSel('m-fecha'); if (S.dvM.fecha > hoyStr()) S.dvM.fecha = hoyStr(); pintarModalDatos(); });
+  $('m-fecha').querySelector('input').max = hoyStr();
+  pintarModalDatos();
+  openModal('modal-datos');
+}
+function pintarModalDatos() {
+  const { tipo, fecha } = S.dvM, F = { cuerpo: fecha, dia: fecha, ent: fecha };
+  $('m-fecha').querySelector('input').value = fecha;
+  $('m-cards').innerHTML = tipo === 'cuerpo' ? tarjetaCuerpo('m', fecha, false) : tipo === 'dia' ? tarjetaDia('m', fecha, false)
+    : tipo === 'cardio' ? tarjetasCardio('m', fecha, false) : tarjetaFuerza('m', fecha, false);
+  $('m-guardar').style.display = tipo === 'fuerza' || (tipo === 'cardio' && !S.dvCardioN.m) ? 'none' : '';
+  dvRellenar('m', F);
+}
+
+// ── Guardar (las dos versiones) ──
+async function dvGuardar(pre) {
+  if (S.kp) cerrarTeclado();
+  const F = pre === 'd' ? { cuerpo: S.dvDia, dia: addDias(S.dvDia, -1), ent: S.dvDia } : { cuerpo: S.dvM.fecha, dia: S.dvM.fecha, ent: S.dvM.fecha };
+  const leer = (id, min, max) => { if (!$(id)) return undefined; const t = getCampo(id).trim().replace(',', '.'); if (t === '') return null; const n = parseFloat(t); return isNaN(n) || n < min || n > max ? NaN : n; };
+  const T = [];
+  // Cuerpo
+  if ($(pre + '-peso')) {
+    const f = F.cuerpo, kg = leer(pre + '-peso', 30, 300), g = leer(pre + '-grasa', 1, 70), m = leer(pre + '-musc', 1, 80);
+    if (Number.isNaN(kg)) return showToast('Peso no válido', '⚠️');
+    if (Number.isNaN(g)) return showToast('% grasa no válido', '⚠️');
+    if (Number.isNaN(m)) return showToast('% músculo no válido', '⚠️');
+    const ex = pesoDe(f), c = compDe(f) || {};
+    if (kg != null && r1(kg) !== ex?.kg) { const d = { fecha: f, kg: r1(kg), fuente: 'huawei' }; T.push(() => ex ? window._fb.save('pesos', ex.id, d) : window._fb.add('pesos', d)); }
+    if ((g != null && r1(g) !== c.grasa_pct) || (m != null && r1(m) !== c.musculo_pct)) {
+      const d = { fecha: f }, ng = g != null ? r1(g) : c.grasa_pct, nm = m != null ? r1(m) : c.musculo_pct;
+      if (ng != null) d.grasa_pct = ng; if (nm != null) d.musculo_pct = nm;
+      T.push(() => window._fb.save('composicion', f, d));
+    }
+  }
+  // Día: pasos, kcal y cerveza
+  if ($(pre + '-pasos')) {
+    const f = F.dia, e = diaDe(f), p = leer(pre + '-pasos', 0, 100000), g = leer(pre + '-kg', 0, 10000), c = leer(pre + '-kc', 0, 10000);
+    if (Number.isNaN(p)) return showToast('Pasos no válidos (0 a 100.000)', '⚠️');
+    if (Number.isNaN(g) || Number.isNaN(c)) return showToast('Calorías no válidas (0 a 10.000)', '⚠️');
+    if (p != null && Math.round(p) !== e.pasos) T.push(() => window._fb.save('pasos_dia', f, { fecha: f, pasos: Math.round(p) }));
+    if (p == null && e.pasos != null) T.push(() => window._fb.del('pasos_dia', f));
+    const ng = g == null ? null : Math.round(g), nc = c == null ? null : Math.round(c);
+    if (ng !== e.g || nc !== e.c) {
+      if (ng == null && nc == null) T.push(() => window._fb.del('kcal_dia', f));
+      else { const d = { fecha: f }; if (ng != null) d.gastadas = ng; if (nc != null) d.consumidas = nc; T.push(() => window._fb.save('kcal_dia', f, d)); }
+    }
+    const cv2 = !!S.dvCerv?.[pre];
+    if (f >= DESDE_CERVEZA && cv2 !== e.cerv) T.push(() => cv2 ? window._fb.save('cerveza_dia', f, { fecha: f, cerveza: true }) : window._fb.del('cerveza_dia', f));
+  }
+  // Cardio nuevo
+  const n = S.dvCardioN?.[pre];
+  if (n && $(pre + '-dur' + n)) {
+    const dur = leerDurSel(pre + '-dur' + n), km = leer(pre + '-km' + n, 0, 300), kcal = leer(pre + '-kcal' + n, 0, 10000), fc = leer(pre + '-fc' + n, 30, 230);
+    const rod = $(pre + '-rod' + n).value, pie = $(pre + '-pie' + n).value;
+    const algo = dur > 0 || km != null || kcal != null || fc != null || rod !== '' || pie !== '';
+    if (algo) {
+      if (!(dur > 0)) return showToast('Añade la duración del cardio', '⚠️');
+      if ([km, kcal, fc].some(Number.isNaN)) return showToast('Revisa km, kcal o FC', '⚠️');
+      if (cardiosDe(F.ent).length >= MAX_CARDIO) return showToast(`Ya hay ${MAX_CARDIO} cardios ese día`, 'ℹ️');
+      const d = { fecha: F.ent, tipo: S.dvTipo?.[pre] || 'caminar', duracion: dur };
+      if (km != null) d.distancia = km; if (kcal != null) d.calorias = Math.round(kcal); if (fc != null) d.fc_media = Math.round(fc);
+      if (rod !== '') d.dolor_rodilla = parseInt(rod); if (pie !== '') d.dolor_pie = parseInt(pie);
+      T.push(() => window._fb.add('actividades', d));
+    }
+  }
+  if (!T.length) return showToast('Sin cambios', 'ℹ️');
+  const btn = $(pre === 'd' ? 'd-guardar' : 'm-guardar'), txt = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Guardando…';
   try {
-    await window._fb.add('actividades', dato);
-    ['act-distancia','act-calorias','act-fc','act-vatios'].forEach(id => setCampo(id, ''));
-    ['act-zwift','act-notas'].forEach(id => $(id).value = '');
-    $('act-dolor-rodilla').value = ''; $('act-dolor-pie').value = ''; marcarVacio($('act-dolor-rodilla')); marcarVacio($('act-dolor-pie'));
-    montarDurSel('ds-act', null);
-    montarFechaSel('fs-act', hoyStr());
-    showToast('Actividad guardada', S.tipo === 'bici' ? '🚴' : '🚶');
+    await conTiempo(Promise.all(T.map(t => t())));
+    S.dvAbierto = { ...(S.dvAbierto || {}), [pre]: null };
+    if (pre === 'm') closeModal('modal-datos');
+    showToast('Datos guardados', '✅');
     await refrescar();
+  } catch (err) { errorFb(err, 'guardar'); }
+  btn.disabled = false; btn.textContent = txt;
+}
+// Marcar / desmarcar la fuerza de un día (botón de las tarjetas de Datos)
+async function toggleFuerzaDia(f, btnId) {
+  const h = fuerzaDe(f);
+  if (h && !confirm(`¿Desmarcar la fuerza del ${fmtFecha(f)}?`)) return;
+  if ($(btnId)) $(btnId).disabled = true;
+  try {
+    await conTiempo(h ? window._fb.del(h._col, h.id) : window._fb.add('actividades', { fecha: f, tipo: 'fuerza' }));
+    showToast(h ? 'Fuerza desmarcada' : 'Fuerza marcada como hecha', '💪');
+    await refrescar();
+    if (!$('modal-datos').classList.contains('hidden')) pintarModalDatos();
   } catch (e) { errorFb(e, 'guardar'); }
-  $('act-guardar').disabled = false;
+  if ($(btnId)) $(btnId).disabled = false;
 }
 
-// ── Editar una actividad ya registrada ──
-function edTipoCambia() { const t = $('ed-tipo').value; $('ed-bici-extra').style.display = t === 'bici' ? 'block' : 'none'; $('ed-cardio').style.display = t === 'fuerza' ? 'none' : ''; }
+function edTipoCambia() { const t = $('ed-tipo').value; $('ed-bici-extra').style.display = 'none'; /* vatios y Zwift ya no se piden; lo guardado se conserva */ $('ed-cardio').style.display = t === 'fuerza' ? 'none' : ''; }
 
 function abrirEditar(col, id) {
   const a = S.data.acts.find(x => x._col === col && x.id === id);
@@ -1726,13 +1880,14 @@ function planTexto(P) {
 
 // Selectores de la gráfica de peso; se recuerda la última elección en este dispositivo
 function leerPesoVista() {
-  let v = {};
-  try { v = JSON.parse(localStorage.getItem('pesoVista') || '{}') || {}; } catch (e) {}
+  let v = S.pesoVista || {};
+  if (!S.pesoVista) try { v = JSON.parse(localStorage.getItem('pesoVista') || '{}') || {}; } catch (e) {}
   return { rango: [0, 90, 30, 10].includes(v.rango) ? v.rango : 0, desde: v.desde === 'plan' ? 'plan' : 'inicio', media: v.media === true };
 }
 function pesoVista(clave, valor) {
   const v = leerPesoVista();
   if (clave === 'media') v.media = !v.media; else v[clave] = valor;
+  S.pesoVista = v;
   try { localStorage.setItem('pesoVista', JSON.stringify(v)); } catch (e) {}
   renderPantalla(S.pantalla);
 }
@@ -1826,34 +1981,6 @@ function renderPeso() {
   renderComposicion('');
 }
 
-async function guardarPeso() {
-  const kg = numCampo('nuevo-peso');
-  const grasa = numCampo('comp-grasa'), musculo = numCampo('comp-musculo');
-  const fecha = leerFechaSel('fs-peso');
-  if (kg === null && grasa === null && musculo === null) { showToast('Introduce al menos un dato', '⚠️'); return; }
-  if (kg !== null && (kg < 30 || kg > 300)) { showToast('Introduce un peso válido', '⚠️'); return; }
-  if (grasa !== null && (grasa <= 0 || grasa > 70)) { showToast('% grasa no válido', '⚠️'); return; }
-  if (musculo !== null && (musculo <= 0 || musculo > 80)) { showToast('% músculo no válido', '⚠️'); return; }
-  try {
-    if (kg !== null) {
-      const existente = S.data.pesos.find(p => p.fecha === fecha); // un único registro por día
-      if (existente) await window._fb.save('pesos', existente.id, { fecha, kg, fuente: 'huawei' });
-      else await window._fb.add('pesos', { fecha, kg, fuente: 'huawei' });
-    }
-    if (grasa !== null || musculo !== null) {
-      const previo = S.data.comp.find(c => c.fecha === fecha) || {};
-      const dato = { fecha };
-      const g = grasa !== null ? grasa : previo.grasa_pct;
-      const m = musculo !== null ? musculo : previo.musculo_pct;
-      if (g != null) dato.grasa_pct = g;
-      if (m != null) dato.musculo_pct = m;
-      await window._fb.save('composicion', fecha, dato);
-    }
-    setCampo('nuevo-peso', ''); setCampo('comp-grasa', ''); setCampo('comp-musculo', '');
-    showToast('Datos guardados', '⚖️');
-    await refrescar();
-  } catch (e) { errorFb(e, 'guardar'); }
-}
 async function borrarPeso(id) {
   if (!confirm('¿Borrar este registro de peso?')) return;
   try { await window._fb.del('pesos', id); showToast('Registro eliminado', '🗑️'); await refrescar(); }
@@ -2361,8 +2488,6 @@ async function copiarResumen() {
 // ARRANQUE
 // ════════════════════════════════════════
 async function iniciar() {
-  montarFechaSel('fs-act', hoyStr());
-  montarFechaSel('fs-peso', hoyStr());
   $('hoy-fecha').textContent = fmtFechaLarga(hoyStr());
   const cadena = (ids, fin) => ids.forEach((id, k) => $(id).onkeydown = e => {
     if (e.key !== 'Enter') return;
@@ -2382,10 +2507,9 @@ async function iniciar() {
   ['rg-kg', 'rg-kc'].forEach(id => $(id).oninput = rgPintar);
   document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => {
     if (e.target !== m) return;
-    if (m.id === 'modal-registro' || m.id === 'modal-pasos') { if (S.kp) cerrarTeclado(); return; } // con datos a medio meter, solo se cierra con Cancelar/Guardar
+    if (m.id === 'modal-registro' || m.id === 'modal-pasos' || m.id === 'modal-datos') { if (S.kp) cerrarTeclado(); return; } // con datos a medio meter, solo se cierra con Cancelar/Guardar
     m.classList.add('hidden');
   }));
-  renderActividad();
   try {
     await cargarTodo();
     renderPantalla('stats');
