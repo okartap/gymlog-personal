@@ -225,8 +225,8 @@ body { text-align:center; }
 .rc:not(.hab) .bici-dot { width:8px; height:8px; right:0; top:0; border-width:1.5px; }
 .hoy-hd { flex-direction:column !important; align-items:center !important; gap:0 !important; padding-bottom:10px !important; }
 .hoy-hd .logo-hd { width:100%; display:flex; flex-direction:column; align-items:center; }
-.hoy-hd .logo-hd svg { width:240px; max-width:70vw; height:auto; display:block; overflow:visible; }
-.hoy-hd .logo-hd text { font-family:'Syne',sans-serif; font-weight:800; font-size:32px; fill:var(--txt); }
+.hoy-hd .logo-hd svg { width:300px; max-width:80vw; height:auto; display:block; overflow:visible; }
+.hoy-hd .logo-hd text { font-family:'Syne',sans-serif; font-weight:800; font-size:28px; letter-spacing:1px; fill:var(--txt); }
 .hoy-hd .logo-hd .page-sub { text-align:center !important; margin-top:2px; }
 .hoy-hd { position:relative; }
 .tema-btn { position:absolute; right:16px; top:calc(env(safe-area-inset-top) + 14px); width:36px; height:36px; border-radius:50%; border:1px solid var(--border2); background:var(--bg2); color:var(--txt); font-size:16px; cursor:pointer; }
@@ -524,10 +524,10 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
     <div class="page-header hoy-hd">
       <button class="tema-btn" id="tema-btn" onclick="alternarTema()" title="Cambiar entre azul noche y café">◐</button>
       <div class="logo-hd">
-        <svg viewBox="0 0 240 110" aria-label="Entreno" role="img">
-          <circle cx="120" cy="55" r="50" fill="none" stroke="var(--bg2)" stroke-width="7"/>
-          <polyline points="74,57 98,57 108,36 122,79 134,25 144,57 166,57" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="120" y="67" text-anchor="middle" textLength="200" lengthAdjust="spacingAndGlyphs">ENTRENO</text>
+        <svg viewBox="0 0 320 110" aria-label="Entreno" role="img">
+          <circle cx="160" cy="55" r="50" fill="none" stroke="var(--bg2)" stroke-width="7"/>
+          <polyline points="114,57 138,57 148,36 162,79 174,25 184,57 206,57" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="160" y="66" text-anchor="middle">ENTRENO</text>
         </svg>
         <div class="page-sub" id="hoy-fecha"></div>
       </div>
