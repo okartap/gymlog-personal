@@ -204,6 +204,25 @@ body { text-align:center; }
 .sem-grid b { display:block; font-family:'Syne',sans-serif; font-size:16px; font-weight:700; }
 .sem-grid span { font-size:10px; color:var(--txt2); text-transform:uppercase; letter-spacing:.06em; }
 /* filas de actividad compactas */
+.fa { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+.fa:last-child { border-bottom:none; }
+.fa-card { padding:10px 12px; }
+.fa-card .fa { padding:0; }
+.fa-tipo { flex:none; width:54px; text-align:center; }
+.fa-ico { width:32px; height:32px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; background:color-mix(in srgb, var(--sc) 22%, transparent); border:1.5px solid var(--sc); }
+.fa-tipo small { display:block; font-size:10px; color:var(--txt2); margin-top:3px; }
+.fa-main { flex:1; min-width:0; text-align:center; }
+.fa-fecha { font-size:11px; color:var(--txt3); margin-bottom:2px; }
+.fa-cif { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; }
+.fa-cif b { display:block; font-size:15px; font-weight:600; line-height:1.25; }
+.fa-cif span { font-size:10px; color:var(--txt3); }
+.fa-cif .fa-solo { grid-column:1 / -1; font-size:14px; color:var(--txt2); }
+.fa-dolor { font-size:11px; color:var(--txt2); margin-top:3px; }
+.fa-menu { display:none; gap:8px; justify-content:center; }
+.fa-menu .btn { width:auto; padding:7px 14px; }
+.fa.abierto .fa-cif, .fa.abierto .fa-dolor, .fa.abierto .fa-fecha { display:none; }
+.fa.abierto .fa-menu { display:flex; }
+.fa-mas { flex:none; background:none; border:none; color:var(--txt2); font-size:22px; line-height:1; padding:6px 4px; cursor:pointer; }
 .act-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
 .act-row:last-child { border-bottom:none; }
 .act-ico { font-size:18px; width:26px; text-align:center; flex-shrink:0; }
@@ -1264,6 +1283,33 @@ function renderPantalla(p) {
 // ════════════════════════════════════════
 // ACTIVIDADES: ítem de lista
 // ════════════════════════════════════════
+// Fila compacta de actividad hecha: círculo con icono y tipo · cifras en columnas · ⋯ (Editar / Borrar)
+function filaAct(a, conFecha) {
+  const esBici = a.tipo === 'bici', esFz = a.tipo === 'fuerza';
+  const ico = esFz ? '💪' : esBici ? '🚴' : a.tipo === 'correr' ? '🏃' : '🚶';
+  const tipo = esFz ? 'Fuerza' : esBici ? 'Bici' : a.tipo === 'correr' ? 'Correr' : 'Caminata';
+  const c = (v, u) => `<div><b>${v}</b><span>${u}</span></div>`;
+  let cifras;
+  if (esFz) {
+    const g = S.data.fzSes?.[a.fecha];
+    if (g && g.ejercicios.length) {
+      const ser = g.ejercicios.reduce((t, e) => t + e.series.length, 0);
+      const vol = g.ejercicios.reduce((t, e) => t + e.series.reduce((u, x) => u + (num(x.kg) || 0) * (num(x.r) || 0), 0), 0);
+      cifras = c(g.ejercicios.length, 'ejercicios') + c(ser, 'series') + c(vol ? fmtN(vol) : '—', 'kg vol.') + c(g.duracion ? fmtDur(g.duracion) : '—', 'tiempo');
+    } else cifras = `<div class="fa-solo">Hecha</div>`;
+  } else {
+    cifras = c(a.distancia ? fmtKm(a.distancia) : '—', 'km') + c(a.duracion ? fmtDur(a.duracion) : '—', 'tiempo')
+      + c(a.fc_media || '—', 'ppm') + c(a.calorias ? fmtN(a.calorias) : '—', 'kcal');
+  }
+  const r = num(a.dolor_rodilla) || 0, pie = num(a.dolor_pie) || 0;
+  const dolor = !esFz && (r > 0 || pie > 0) ? `<div class="fa-dolor">⚠ rodilla ${r} · pie ${pie}</div>` : '';
+  return `<div class="fa">
+    <div class="fa-tipo"><div class="fa-ico">${ico}</div><small>${tipo}</small></div>
+    <div class="fa-main">${conFecha ? `<div class="fa-fecha">${fmtFecha(a.fecha)}</div>` : ''}<div class="fa-cif">${cifras}</div>${dolor}
+      <div class="fa-menu"><button class="btn btn-ghost btn-sm" onclick="abrirEditar('${a._col}','${a.id}')">✏️ Editar</button><button class="btn btn-ghost btn-sm" onclick="borrarActividad('${a._col}','${a.id}')">🗑️ Borrar</button></div></div>
+    <button class="fa-mas" onclick="this.parentNode.classList.toggle('abierto')" aria-label="Opciones">⋮</button>
+  </div>`;
+}
 function itemActividad(a, conBorrar) {
   const btns = conBorrar ? `<div class="act-btns">
       <button class="del-btn" onclick="abrirEditar('${a._col}','${a.id}')" title="Editar">✏️</button>
@@ -1392,7 +1438,7 @@ function renderRecientes() {
   const t = HIST_FILTROS[S.histTipo] ? S.histTipo : 'todas', n = S.histN || HIST_PASO;
   $('hist-tipo').value = t;
   const todas = S.data.acts.filter(HIST_FILTROS[t]), rec = todas.slice(0, n);
-  $('hoy-recientes').innerHTML = rec.length ? rec.map(a => itemActividad(a, true)).join('') : '<div class="empty">Sin actividades</div>';
+  $('hoy-recientes').innerHTML = rec.length ? rec.map(a => filaAct(a, true)).join('') : '<div class="empty">Sin actividades</div>';
   $('hist-mas').style.display = todas.length > n ? '' : 'none';
 }
 // Ajustes: objetivos actuales (se editan en su sitio de siempre)
@@ -1656,7 +1702,7 @@ function formCardio(pre, n) {
 }
 function tarjetasCardio(pre, f, conCabecera) {
   const hechos = cardiosDe(f), html = [];
-  hechos.slice(0, MAX_CARDIO).forEach((a, i) => html.push(`<div class="card">${conCabecera ? `<div class="dv-hd"><span>${a.tipo === 'bici' ? '🚴' : '🚶'} <b>Cardio ${i + 1}</b><span class="dv-tag">${fmtFecha(f)}</span></span>${estado(true)}</div>` : ''}<div class="lista">${itemActividad(a, true)}</div></div>`));
+  hechos.slice(0, MAX_CARDIO).forEach(a => html.push(`<div class="card fa-card">${filaAct(a, false)}</div>`));
   const n = hechos.length + 1;
   if (n <= MAX_CARDIO) {
     const abierto = hechos.length === 0 || S.dvAbierto?.[pre] === f;
@@ -2585,7 +2631,7 @@ function renderStats() {
     const txt = a == null ? '—' : b ? `${fmt(a)} de ${fmt(b)}${u}` : `${fmt(a)}${u}`;
     return `<div class="sb-fila"><span>${lbl}</span><span>${txt}</span></div><div class="prog-bar"><div class="prog-fill${b > 0 && a >= b ? ' green' : ''}" style="width:${pct}%"></div></div>`;
   };
-  const fmtP = v => v == null ? '—' : v.toLocaleString('es-ES');
+  const fmtP = v => v == null ? '—' : fmtN(v);
   $('stats-semana').innerHTML = barra('Días activos', act.diasActivos, ant.diasActivos, String)
     + barra('Caminata', act.kmCam, ant.kmCam, fmtKm, ' km')
     + barra('Bici', act.kmBici, ant.kmBici, fmtKm, ' km')
@@ -2860,10 +2906,10 @@ function renderPasosStats() {
   dias.forEach((f, i) => { if (vals[i] && vals[i] > mejor) { mejor = vals[i]; mejorF = f; } });
   const tot = reg.reduce((a, b) => a + b, 0);
   $('pasos-tiles').innerHTML = `
-    <div><b>${media ? media.toLocaleString('es-ES') : '—'}</b><span>media diaria</span></div>
+    <div><b>${media ? fmtN(media) : '—'}</b><span>media diaria</span></div>
     <div><b>${d10} / ${reg.length}</b><span>días 10.000+${reg.length ? ` (${Math.round(d10 / reg.length * 100)} %)` : ''}</span></div>
-    <div><b>${mejor ? mejor.toLocaleString('es-ES') : '—'}</b><span>mejor${mejorF ? ' · ' + fmtFecha(mejorF) : ''}</span></div>
-    <div><b>${reg.length ? tot.toLocaleString('es-ES') : '—'}</b><span>totales</span></div>`;
+    <div><b>${mejor ? fmtN(mejor) : '—'}</b><span>mejor${mejorF ? ' · ' + fmtFecha(mejorF) : ''}</span></div>
+    <div><b>${reg.length ? fmtN(tot) : '—'}</b><span>totales</span></div>`;
   if (S.charts.pasos) S.charts.pasos.destroy();
   S.charts.pasos = new Chart($('pasos-chart').getContext('2d'), {
     type: 'bar',
