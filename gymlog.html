@@ -367,6 +367,25 @@ body.kp-on { padding-bottom:300px; }
 .dv-btn { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:16px 6px; color:var(--txt); display:flex; flex-direction:column; align-items:center; gap:4px; font-family:inherit; font-size:14px; cursor:pointer; }
 .dv-btn b { font-weight:600; }
 .dv-ico { font-size:24px; }
+.pleg > summary { list-style:none; cursor:pointer; text-align:center; -webkit-tap-highlight-color:transparent; }
+.pleg > summary::-webkit-details-marker { display:none; }
+.pleg > summary::after { content:' ▾'; }
+.pleg[open] > summary::after { content:' ▴'; }
+.hist-filtro { display:flex; justify-content:center; margin:0 0 8px; }
+.hist-filtro select { background:var(--bg2); color:var(--txt); border:1px solid var(--border); border-radius:10px; padding:8px 14px; font:inherit; font-size:14px; text-align:center; }
+.hist-mas { display:block; width:auto; margin:0 auto 12px; padding:8px 20px; }
+.sem-res .sem-grid { margin-top:0; padding-top:0; border-top:none; text-align:center; }
+.sb-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+.sb-hd b { font-size:14px; font-weight:600; }
+.sb-racha { background:var(--bg2); border-radius:10px; padding:3px 10px; font-size:12px; color:var(--txt2); white-space:nowrap; }
+.sb-fila { display:flex; justify-content:space-between; font-size:13px; margin-top:8px; }
+.sb-fila span:last-child { color:var(--txt2); font-family:'DM Mono',monospace; font-size:12px; }
+#stats-semana .prog-bar { margin-top:4px; }
+.sb-nota { font-size:11px; color:var(--txt3); text-align:center; margin-top:10px; }
+.sb-tit { font-family:'DM Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:var(--txt2); text-align:center; margin-bottom:8px; }
+.sb-mini { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; text-align:center; }
+.sb-mini b { display:block; font-family:'Syne',sans-serif; font-size:17px; font-weight:700; }
+.sb-mini span { font-size:11px; color:var(--txt2); }
 .dv-tipos { margin:0 0 8px; }
 .dv-tipos button { padding:5px 12px; }
 .dv-add { width:100%; background:none; border:1px dashed var(--border2); color:var(--txt2); border-radius:10px; padding:8px; font-family:inherit; font-size:13px; cursor:pointer; }
@@ -377,10 +396,10 @@ body.kp-on { padding-bottom:300px; }
 .fz-chips button.nuevo { border-style:dashed; }
 body::before { content:''; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--bg); z-index:400; }
 .fz-top { position:sticky; top:env(safe-area-inset-top); z-index:20; background:var(--bg); padding:6px 12px; border-bottom:1px solid var(--border); margin-bottom:8px; }
-.fz-top-fila { display:flex; align-items:center; gap:8px; }
-.fz-top-fila b { flex:1; font-size:14px; font-weight:600; text-align:left; }
+.fz-top-fila { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.fz-top-fila b { font-size:14px; font-weight:600; text-align:center; }
 .fz-term { width:auto !important; padding:7px 16px !important; border-radius:18px !important; }
-.fz-st { display:grid; grid-template-columns:repeat(3,1fr); margin-top:6px; text-align:left; }
+.fz-st { display:grid; grid-template-columns:repeat(3,1fr); margin-top:6px; text-align:center; }
 .fz-st small { display:block; font-size:10px; color:var(--txt3); }
 .fz-st span { font-size:15px; font-family:'DM Mono',monospace; }
 .fz-st div:first-child span { color:var(--ink); }
@@ -435,16 +454,9 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
         <div class="page-title">Datos</div>
         <div class="page-sub">Cuerpo · día · entrenos</div>
       </div>
-      <button class="btn btn-sm btn-ghost" onclick="abrirHistorial()">Historial</button>
-    </div>
-
-    <div class="seg dv-vista">
-      <button id="dv-v-dia" onclick="datosVista('dia')">Por día</button>
-      <button id="dv-v-tipo" onclick="datosVista('tipo')">Por tipo</button>
     </div>
     <div class="hoy-tiny" id="dv-tdee" style="text-align:center; margin:0 16px 8px;"></div>
 
-    <!-- Versión A: todo por día -->
     <div id="dv-dia">
       <div class="card">
         <div class="dv-nav-fila">
@@ -458,18 +470,16 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
       <div style="padding:0 12px 8px;"><button class="btn btn-primary" id="d-guardar" onclick="dvGuardar('d')">Guardar día</button></div>
     </div>
 
-    <!-- Versión B: un botón por tipo -->
-    <div id="dv-tipo">
-      <div class="dv-grid">
-        <button class="dv-btn" onclick="dvAbrir('cuerpo')"><span class="dv-ico">⚖️</span><b>Cuerpo</b><span class="dv-est" id="b-est-cuerpo"></span></button>
-        <button class="dv-btn" onclick="dvAbrir('dia')"><span class="dv-ico">👟</span><b>Pasos y kcal</b><span class="dv-est" id="b-est-dia"></span></button>
-        <button class="dv-btn" onclick="dvAbrir('cardio')"><span class="dv-ico">🚶</span><b>Cardio</b><span class="dv-est" id="b-est-cardio"></span></button>
-        <button class="dv-btn" onclick="dvAbrir('fuerza')"><span class="dv-ico">💪</span><b>Fuerza</b><span class="dv-est" id="b-est-fuerza"></span></button>
+    <details class="pleg" id="hist-pleg">
+      <summary class="sec-label">Historial</summary>
+      <div class="hist-filtro">
+        <select id="hist-tipo" onchange="histFiltro(this.value)">
+          <option value="todas">Todas</option><option value="andar">Andar</option><option value="bici">Bici</option><option value="fuerza">Fuerza</option>
+        </select>
       </div>
-    </div>
-
-    <div class="sec-label">Últimas actividades</div>
-    <div class="card lista" id="hoy-recientes"><div class="empty">Sin actividades</div></div>
+      <div class="card lista" id="hoy-recientes"><div class="empty">Sin actividades</div></div>
+      <button class="btn btn-ghost btn-sm hist-mas" id="hist-mas" onclick="histMas()">Ver más</button>
+    </details>
   </div>
 
   <!-- ══════════ PESO ══════════ -->
@@ -485,6 +495,7 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
       <div style="display:flex; align-items:center; justify-content:center; gap:8px; text-align:center;">
         <span id="peso-resumen-corto" style="font-size:14px; color:var(--txt);">Sin registros de peso todavía</span>
         <button class="del-btn" id="peso-info-btn" onclick="toggleDetallePeso()" title="Ver detalle" aria-label="Ver detalle">ⓘ</button>
+        <button class="del-btn" id="peso-obj-btn" onclick="abrirObjetivo()" title="Cambiar objetivo" aria-label="Cambiar objetivo">✏️</button>
       </div>
       <div class="prog-bar" style="margin-top:10px;"><div class="prog-fill green" id="peso-prog" style="width:0%"></div></div>
       <div id="peso-detalle" class="peso-detalle hidden" style="margin-top:12px;">
@@ -526,23 +537,10 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
 
     <div class="card" id="tdee-peso"></div>
 
-    <div class="sec-label">Objetivo de peso</div>
-    <div class="card">
-      <div style="display:flex; gap:10px; align-items:flex-end;">
-        <div style="flex:1;">
-          <label style="font-size:12px; color:var(--txt2); display:block; margin-bottom:6px;">Peso objetivo (kg)</label>
-          <input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="peso-objetivo">
-        </div>
-        <div style="flex:1.3;">
-          <label style="font-size:12px; color:var(--txt2); display:block; margin-bottom:6px;">Para el día</label>
-          <input type="date" class="inp fecha-in" id="peso-obj-fecha">
-        </div>
-        <button class="btn btn-ghost" style="width:auto; padding:12px 20px;" onclick="guardarObjetivoPeso()">Guardar</button>
-      </div>
-    </div>
-
-    <div class="sec-label">Historial de peso</div>
-    <div class="card" id="peso-historial"><div class="empty">Sin registros</div></div>
+    <details class="pleg">
+      <summary class="sec-label">Historial de peso</summary>
+      <div class="card" id="peso-historial"><div class="empty">Sin registros</div></div>
+    </details>
   </div>
 
   <!-- ══════════ STATS ══════════ -->
@@ -560,6 +558,26 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
     </div>
     <div id="hoy-error"></div>
 
+    <div class="card sem-res">
+      <div class="sem-grid">
+        <div><b id="sem-dias">0</b><span>Días</span></div>
+        <div><b id="sem-ses">0</b><span>Sesiones</span></div>
+        <div><b id="sem-min">0:00:00</b><span>Tiempo</span></div>
+        <div><b id="sem-bici">0</b><span>Km bici</span></div>
+      </div>
+    </div>
+
+    <div class="sec-label">🗓️ Este año</div>
+    <div class="card" style="padding:16px;">
+      <div class="heat" id="heat"></div>
+      <div class="leyenda">
+        <span><u></u>nada</span><span><u class="e1"></u>entreno</span><span><u class="e2"></u>entreno + 10.000 pasos</span><span><u class="pp"></u>solo 10.000 pasos</span>
+        <span><u class="nb"></u>con color verde = sin cerveza</span>
+      </div>
+      <div style="margin-top:8px; font-size:11px; color:var(--txt3);">Últimas 26 semanas, de lunes (arriba) a domingo (abajo).</div>
+    </div>
+
+    <div class="sec-label">⚖️ Peso</div>
     <div class="card">
       <div style="display:flex; align-items:center; justify-content:center; gap:8px; text-align:center;">
         <span id="ini-resumen" style="font-size:14px; color:var(--txt);">Sin registros de peso todavía</span>
@@ -582,35 +600,6 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
         <button id="ipv-media" onclick="pesoVista('media')">Media 7d</button>
       </div>
       <div class="chart-wrap" style="height:220px;"><canvas id="ini-peso-chart"></canvas></div>
-    </div>
-
-    <div id="ini-comp-wrap" style="display:none;">
-      <div class="sec-label">Composición</div>
-      <div class="card"><div class="chart-wrap"><canvas id="ini-comp-chart"></canvas></div></div>
-    </div>
-
-    <div class="sec-label">🚶 Caminata esta semana</div>
-    <div class="card sem-card">
-      <div class="sem-km"><span id="sem-km">0</span><small>km de <span id="sem-obj">75</span></small></div>
-      <div class="prog-bar"><div class="prog-fill" id="sem-km-bar" style="width:0%"></div></div>
-      <div class="sem-sub" id="sem-km-sub"></div>
-      <div class="sem-grid">
-        <div><b id="sem-dias">0</b><span>Días</span></div>
-        <div><b id="sem-ses">0</b><span>Sesiones</span></div>
-        <div><b id="sem-min">0:00:00</b><span>Tiempo</span></div>
-        <div><b id="sem-bici">0</b><span>Km bici</span></div>
-      </div>
-    </div>
-
-
-    <div class="sec-label">🗓️ Este año</div>
-    <div class="card" style="padding:16px;">
-      <div class="heat" id="heat"></div>
-      <div class="leyenda">
-        <span><u></u>nada</span><span><u class="e1"></u>entreno</span><span><u class="e2"></u>entreno + 10.000 pasos</span><span><u class="pp"></u>solo 10.000 pasos</span>
-        <span><u class="nb"></u>con color verde = sin cerveza</span>
-      </div>
-      <div style="margin-top:8px; font-size:11px; color:var(--txt3);">Últimas 26 semanas, de lunes (arriba) a domingo (abajo).</div>
     </div>
 
     <div class="sec-label">👟 Pasos</div>
@@ -645,6 +634,24 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
       </div>
     </div>
 
+    <div class="sec-label">🔥 Esta semana</div>
+    <div class="card">
+      <div class="sb-hd"><b>Frente a la semana pasada</b><span class="sb-racha" id="stats-racha-chip">racha 0 · mejor 0</span></div>
+      <div id="stats-semana"></div>
+      <div class="sb-nota">La barra llena = igualar la semana pasada</div>
+    </div>
+    <div class="card">
+      <div class="sb-tit" id="pasos-tiles-lbl">Pasos · todo</div>
+      <div class="sb-mini" id="pasos-tiles"></div>
+    </div>
+
+    <div class="sec-label">🚶 Caminata esta semana</div>
+    <div class="card sem-card">
+      <div class="sem-km"><span id="sem-km">0</span><small>km de <span id="sem-obj">75</span></small></div>
+      <div class="prog-bar"><div class="prog-fill" id="sem-km-bar" style="width:0%"></div></div>
+      <div class="sem-sub" id="sem-km-sub"></div>
+    </div>
+
     <div class="sec-label">🚶 Km caminados por semana</div>
     <div class="card">
       <div class="chart-wrap"><canvas id="km-chart"></canvas></div>
@@ -655,29 +662,8 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
       </div>
     </div>
 
-    <div class="sec-label">🔥 Racha</div>
-    <div class="grid2">
-      <div class="stat-card"><div class="stat-val" id="stats-racha">0</div><div class="stat-lbl">Racha actual</div></div>
-      <div class="stat-card"><div class="stat-val" id="stats-mejor">0</div><div class="stat-lbl">Mejor racha</div></div>
-    </div>
-
-    <div class="sec-label" id="pasos-tiles-lbl">👟 Resumen de pasos</div>
-    <div class="grid2" id="pasos-tiles"></div>
-
-    <div class="sec-label">Esta semana vs anterior (lunes a domingo)</div>
-    <div id="stats-semana"></div>
-
     <div class="sec-label">🚴 Bici</div>
     <div class="card" id="stats-bici"><div class="empty">Aún no hay sesiones de bici</div></div>
-
-    <div class="sec-label">🏅 Logros</div>
-    <div class="card" id="stats-logros"><div class="empty">Sin datos todavía</div></div>
-
-    <div class="sec-label">🩹 Dolor registrado (0-10)</div>
-    <div class="card">
-      <div class="chart-wrap"><canvas id="dolor-chart"></canvas></div>
-      <div class="stat-sub" id="dolor-nota" style="margin-top:6px;"></div>
-    </div>
 
   </div>
 
@@ -816,6 +802,22 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
     <div class="row2" style="margin-top:6px;" id="m-botones">
       <button class="btn btn-ghost" onclick="closeModal('modal-datos')">Cancelar</button>
       <button class="btn btn-primary" id="m-guardar" onclick="dvGuardar('m')">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cambiar objetivo de peso -->
+<div id="modal-objetivo" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎯 Objetivo de peso</div>
+    <div class="row2">
+      <div class="input-wrap"><label>Peso objetivo (kg)</label><input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="peso-objetivo"></div>
+      <div class="input-wrap"><label>Para el día</label><input type="date" class="inp fecha-in" id="peso-obj-fecha"></div>
+    </div>
+    <div class="row2" style="margin-top:6px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-objetivo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarObjetivoPeso()">Guardar</button>
     </div>
   </div>
 </div>
@@ -1365,7 +1367,6 @@ function renderInicio() {
     $('ini-prog').style.width = (total > 0 ? Math.min(100, Math.max(0, hecho / total * 100)) : 0) + '%';
     pintarGraficaPeso('i', P);
   }
-  renderComposicion('i');
 
   const lunes = lunesDe(hoy);
   const st = statsRango(lunes, addDias(lunes, 6));
@@ -1382,16 +1383,24 @@ function renderInicio() {
   $('sem-bici').textContent = fmtKm(st.kmBici);
 }
 // Datos: últimas actividades (incluidas las de hoy)
+// Historial plegable con filtro por actividad: 10 de entrada y «Ver más» carga otras 10
+const HIST_PASO = 10;
+const HIST_FILTROS = { todas: () => true, andar: a => a.tipo !== 'bici' && a.tipo !== 'fuerza', bici: a => a.tipo === 'bici', fuerza: a => a.tipo === 'fuerza' };
+function histFiltro(v) { S.histTipo = v; S.histN = HIST_PASO; renderRecientes(); }
+function histMas() { S.histN = (S.histN || HIST_PASO) + HIST_PASO; renderRecientes(); }
 function renderRecientes() {
-  const rec = S.data.acts.slice(0, 8);
+  const t = HIST_FILTROS[S.histTipo] ? S.histTipo : 'todas', n = S.histN || HIST_PASO;
+  $('hist-tipo').value = t;
+  const todas = S.data.acts.filter(HIST_FILTROS[t]), rec = todas.slice(0, n);
   $('hoy-recientes').innerHTML = rec.length ? rec.map(a => itemActividad(a, true)).join('') : '<div class="empty">Sin actividades</div>';
+  $('hist-mas').style.display = todas.length > n ? '' : 'none';
 }
 // Ajustes: objetivos actuales (se editan en su sitio de siempre)
 function renderAjustes() {
   aplicarTema();
   const fila = (txt, val, accion) => `<div class="row-item" style="flex-direction:row; justify-content:space-between;"><span>${txt}</span><span style="color:var(--txt2)">${val}${accion ? ` <button class="hoy-link" onclick="${accion}">Editar</button>` : ''}</span></div>`;
   $('aj-objetivos').innerHTML = [
-    fila('Peso objetivo', `${fmtKg(S.objPeso)} kg · ${fmtFechaAnio(S.objFecha)}`, "irA('peso','peso-objetivo')"),
+    fila('Peso objetivo', `${fmtKg(S.objPeso)} kg · ${fmtFechaAnio(S.objFecha)}`, "abrirObjetivo()"),
     fila('Km caminados / semana', fmtN(S.objKm), "irA('stats','obj-km')"),
     fila('Fuerza / semana', OBJ_FUERZA, '')
   ].join('');
@@ -1613,23 +1622,15 @@ function opcionesDolor() {
 // Días por defecto: cuerpo y entrenos = hoy; pasos, kcal y cerveza = ayer. Máximo 2 cardios al día.
 // ════════════════════════════════════════
 const MAX_CARDIO = 2;
-function leerDatosVista() {
-  if (S.datosVista) return S.datosVista;
-  try { return localStorage.getItem('datosVista') === 'tipo' ? 'tipo' : 'dia'; } catch (e) { return 'dia'; }
-}
-function datosVista(v) { S.datosVista = v; try { localStorage.setItem('datosVista', v); } catch (e) {} if (S.kp) cerrarTeclado(); renderDatos(); }
 const cardiosDe = f => S.data.acts.filter(a => a.fecha === f && a.tipo !== 'fuerza').sort((a, b) => (a._ts || 0) - (b._ts || 0));
 const pesoDe = f => S.data.pesos.find(p => p.fecha === f);
 const compDe = f => S.data.comp.find(c => c.fecha === f);
 function diaDe(f) { const k = S.data.kcal[f] || {}; return { pasos: S.data.pasos[f] ?? null, g: k.g ?? null, c: k.c ?? null, cerv: S.data.cerv.has(f) }; }
 
 function renderDatos() {
-  const v = leerDatosVista();
-  $('dv-v-dia').classList.toggle('on', v === 'dia'); $('dv-v-tipo').classList.toggle('on', v === 'tipo');
-  $('dv-dia').style.display = v === 'dia' ? '' : 'none'; $('dv-tipo').style.display = v === 'tipo' ? '' : 'none';
   const t = tdeeTexto(calcTDEE(), true);
   $('dv-tdee').textContent = t || ''; $('dv-tdee').style.display = t ? '' : 'none';
-  if (v === 'dia') pintarDatosDia(); else pintarDatosTipo();
+  pintarDatosDia();
 }
 
 // ── Tarjetas (las usan las dos versiones; pre = 'd' o 'm') ──
@@ -1713,15 +1714,6 @@ function pintarDatosDia() {
 }
 function dvMoverDia(n) { if (S.kp) cerrarTeclado(); S.dvDia = addDias(S.dvDia || hoyStr(), n); if (S.dvDia > hoyStr()) S.dvDia = hoyStr(); pintarDatosDia(); }
 
-// ── Versión B: un botón por tipo ──
-function pintarDatosTipo() {
-  const hoy = hoyStr(), ayer = addDias(hoy, -1), d = diaDe(ayer), nc = cardiosDe(hoy).length;
-  const est = (id, ok, txt) => { $(id).textContent = txt; $(id).classList.toggle('ok', ok); };
-  est('b-est-cuerpo', !!pesoDe(hoy), pesoDe(hoy) ? `hoy ✓ ${fmtKg(pesoDe(hoy).kg)} kg` : 'hoy · pendiente');
-  est('b-est-dia', d.pasos != null && d.g != null && d.c != null, d.pasos != null && d.g != null && d.c != null ? 'ayer ✓' : 'ayer · falta');
-  est('b-est-cardio', nc > 0, `${nc} de ${MAX_CARDIO} hoy`);
-  est('b-est-fuerza', !!fuerzaDe(hoy), fuerzaDe(hoy) ? 'hoy ✓' : 'hoy · pendiente');
-}
 const DV_TIT = { cuerpo: '⚖️ Cuerpo', dia: '👟 Pasos y kcal', cardio: '🚶 Cardio', fuerza: '💪 Fuerza' };
 function dvAbrir(tipo) {
   S.dvM = { tipo, fecha: tipo === 'dia' ? addDias(hoyStr(), -1) : hoyStr() };
@@ -2460,8 +2452,6 @@ function pintarGraficaPeso(pre, P) {
 
 function renderPeso() {
   const pesos = S.data.pesos;
-  if (S.objPeso && S.kp !== 'peso-objetivo') setCampo('peso-objetivo', S.objPeso);
-  if (document.activeElement !== $('peso-obj-fecha')) $('peso-obj-fecha').value = S.objFecha;
   $('peso-plan').innerHTML = '';
   $('tdee-peso').innerHTML = '';
 
@@ -2509,12 +2499,19 @@ async function borrarPeso(id) {
   try { await window._fb.del('pesos', id); showToast('Registro eliminado', '🗑️'); await refrescar(); }
   catch (e) { errorFb(e, 'borrar'); }
 }
+function abrirObjetivo() {
+  if (S.objPeso) setCampo('peso-objetivo', S.objPeso);
+  $('peso-obj-fecha').value = S.objFecha || '';
+  openModal('modal-objetivo');
+}
 async function guardarObjetivoPeso() {
   const kg = numCampo('peso-objetivo'), f = $('peso-obj-fecha').value;
   if (!kg || kg < 30 || kg > 300) { showToast('Peso objetivo no válido', '⚠️'); return; }
   if (!f || f <= hoyStr()) { showToast('Elige una fecha futura', '⚠️'); return; }
   try {
     await conTiempo(Promise.all([window._fb.save('config', 'peso_objetivo', { valor: kg }), window._fb.save('config', 'peso_objetivo_fecha', { valor: f })]));
+    if (S.kp) cerrarTeclado();
+    closeModal('modal-objetivo');
     showToast(`Objetivo: ${fmtKg(kg)} kg para el ${fmtFecha(f)}`, '🎯');
     await refrescar();
   } catch (e) { errorFb(e, 'guardar'); }
@@ -2577,19 +2574,22 @@ function renderStats() {
 
   // Racha
   const R = calcRacha();
-  $('stats-racha').textContent = R.actual;
-  $('stats-mejor').textContent = R.mejor;
+  $('stats-racha-chip').textContent = `racha ${R.actual} · mejor ${R.mejor}`;
 
   // Semana actual vs anterior
   const lunes = lunesDe(hoy), lunesAnt = addDias(lunes, -7);
   const act = statsRango(lunes, addDias(lunes, 6)), ant = statsRango(lunesAnt, addDias(lunesAnt, 6));
-  const delta = (a, b, u = '') => { const d = r1(a - b); return `<div class="stat-sub" style="color:${d >= 0 ? 'var(--green)' : 'var(--red)'}">${d >= 0 ? '+' : ''}${d}${u} vs sem. ant.</div>`; };
-  $('stats-semana').innerHTML = `<div class="grid2">
-    <div class="stat-card"><div class="stat-val">${act.diasActivos}</div><div class="stat-lbl">Días activos</div>${delta(act.diasActivos, ant.diasActivos)}</div>
-    <div class="stat-card"><div class="stat-val">${fmtKm(act.kmCam)}<span class="stat-unit"> km</span></div><div class="stat-lbl">Caminata</div>${delta(act.kmCam, ant.kmCam, ' km')}</div>
-    <div class="stat-card"><div class="stat-val">${fmtKm(act.kmBici)}<span class="stat-unit"> km</span></div><div class="stat-lbl">Bici</div>${delta(act.kmBici, ant.kmBici, ' km')}</div>
-    <div class="stat-card"><div class="stat-val">${act.pasosMedia ? act.pasosMedia.toLocaleString('es-ES') : '—'}</div><div class="stat-lbl">Pasos / día</div></div>
-  </div>`;
+  // Cada barra se llena hasta lo hecho la semana pasada (llena = igualarla)
+  const barra = (lbl, a, b, fmt, u = '') => {
+    const pct = b > 0 ? Math.min(100, a / b * 100) : (a > 0 ? 100 : 0);
+    const txt = a == null ? '—' : b ? `${fmt(a)} de ${fmt(b)}${u}` : `${fmt(a)}${u}`;
+    return `<div class="sb-fila"><span>${lbl}</span><span>${txt}</span></div><div class="prog-bar"><div class="prog-fill${b > 0 && a >= b ? ' green' : ''}" style="width:${pct}%"></div></div>`;
+  };
+  const fmtP = v => v == null ? '—' : v.toLocaleString('es-ES');
+  $('stats-semana').innerHTML = barra('Días activos', act.diasActivos, ant.diasActivos, String)
+    + barra('Caminata', act.kmCam, ant.kmCam, fmtKm, ' km')
+    + barra('Bici', act.kmBici, ant.kmBici, fmtKm, ' km')
+    + barra('Pasos/día', act.pasosMedia, ant.pasosMedia || 0, fmtP);
 
   // Km por semana (últimas 8)
   const semanas = Array.from({ length: 8 }, (_, i) => addDias(lunes, -7 * (7 - i)));
@@ -2611,19 +2611,6 @@ function renderStats() {
       <div style="font-size:11px; color:var(--txt3);">${fmtFecha(a.fecha)} · ${fmtDur(a.duracion)}${a.distancia ? ' · ' + fmtKm(a.distancia) + ' km' : ''}</div></div>
       <div style="font-family:'DM Mono',monospace; font-size:14px;">${a.vatios ? a.vatios + ' W' : '—'}</div>
     </div>`).join('') : '<div class="empty">Aún no hay sesiones de bici</div>';
-
-  // Dolor
-  renderLogros();
-  const conDolor = S.data.acts.filter(a => a.dolor_rodilla != null || a.dolor_pie != null).slice(0, 20).reverse();
-  if (S.charts.dolor) { S.charts.dolor.destroy(); S.charts.dolor = null; }
-  if (conDolor.length) {
-    pintarLinea('dolor', 'dolor-chart', conDolor.map(a => a.fecha.slice(5)), [
-      { label: 'Rodilla izq.', data: conDolor.map(a => a.dolor_rodilla ?? null), borderColor: cv('--ink'), backgroundColor: 'transparent', spanGaps: true },
-      { label: 'Pie dcho.', data: conDolor.map(a => a.dolor_pie ?? null), borderColor: cv('--e1'), backgroundColor: 'transparent', spanGaps: true }
-    ], true);
-    S.charts.dolor.options.scales.y.min = 0; S.charts.dolor.options.scales.y.max = 10; S.charts.dolor.update();
-    $('dolor-nota').textContent = 'Si el dolor sube de forma sostenida, consúltalo con tu traumatólogo o fisio.';
-  } else $('dolor-nota').textContent = 'Aún no hay dolor registrado en las actividades.';
 }
 
 // ── Logros (se calculan con tus datos, no se guardan aparte) ──
@@ -2648,25 +2635,6 @@ function calcLogros() {
     { icono: '🛣️', titulo: 'Km en bici', valor: Math.floor(kmBici), unidad: 'km', hitos: [50, 250, 500, 1000] }
   ];
 }
-function renderLogros() {
-  $('stats-logros').innerHTML = calcLogros().map(l => {
-    const ganados = l.hitos.filter(h => l.valor >= h);
-    const siguiente = l.hitos.find(h => l.valor < h);
-    const fichas = ganados.length
-      ? ganados.map(h => `<span class="badge badge-green">🏅 ${h}${l.unidad ? ' ' + l.unidad : ''}</span>`).join('')
-      : '<span style="font-size:12px; color:var(--txt3);">Aún sin logros en esta categoría</span>';
-    const prog = siguiente
-      ? `<div class="stat-sub">Próximo: ${siguiente}${l.unidad ? ' ' + l.unidad : ''} · llevas ${l.valor}</div>
-         <div class="prog-bar"><div class="prog-fill orange" style="width:${Math.min(100, l.valor / siguiente * 100)}%"></div></div>`
-      : '<div class="stat-sub">¡Todos los hitos conseguidos!</div>';
-    return `<div style="padding:12px 0; border-bottom:1px solid var(--border);">
-      <div style="font-weight:600; margin-bottom:8px;">${l.icono} ${l.titulo}: ${l.valor}${l.unidad ? ' ' + l.unidad : ''}</div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">${fichas}</div>
-      ${prog}
-    </div>`;
-  }).join('');
-}
-
 // ── Copia de seguridad en Excel ──
 function datosCopia() {
   const d = S.data, asc = (a, b) => a.fecha.localeCompare(b.fecha), v = x => (x == null ? '' : x);
@@ -2876,7 +2844,7 @@ function pasosRango(n) {
 function renderPasosStats() {
   const n = S.pasosRango === undefined ? 0 : S.pasosRango, hoy = hoyStr();
   [30, 90, 0].forEach(k => $('pr-' + k).classList.toggle('on', k === n));
-  $('pasos-tiles-lbl').textContent = '👟 Resumen de pasos · ' + (n ? `últimos ${n} días` : 'todo');
+  $('pasos-tiles-lbl').textContent = 'Pasos · ' + (n ? `últimos ${n} días` : 'todo');
   const fechasReg = Object.keys(S.data.pasos).filter(f => f <= hoy).sort();
   // "Todo": empieza tras el último hueco de más de 30 días sin datos, para que unos registros sueltos antiguos no dejen la gráfica vacía
   let inicioTodo = fechasReg[0] || hoy;
@@ -2890,11 +2858,12 @@ function renderPasosStats() {
   const media = reg.length ? Math.round(reg.reduce((a, b) => a + b, 0) / reg.length) : null;
   let mejor = 0, mejorF = null;
   dias.forEach((f, i) => { if (vals[i] && vals[i] > mejor) { mejor = vals[i]; mejorF = f; } });
+  const tot = reg.reduce((a, b) => a + b, 0);
   $('pasos-tiles').innerHTML = `
-    <div class="stat-card"><div class="stat-val">${media ? media.toLocaleString('es-ES') : '—'}</div><div class="stat-lbl">Media diaria</div></div>
-    <div class="stat-card"><div class="stat-val">${d10}<span class="stat-unit"> de ${reg.length}</span></div><div class="stat-lbl">Días con 10.000+</div><div class="stat-sub">${reg.length ? Math.round(d10 / reg.length * 100) + ' % de los días' : ''}</div></div>
-    <div class="stat-card"><div class="stat-val">${mejor ? mejor.toLocaleString('es-ES') : '—'}</div><div class="stat-lbl">Mejor día</div><div class="stat-sub">${mejorF ? fmtFecha(mejorF) : ''}</div></div>
-    <div class="stat-card"><div class="stat-val">${reg.length ? reg.reduce((a, b) => a + b, 0).toLocaleString('es-ES') : '—'}</div><div class="stat-lbl">Pasos totales</div></div>`;
+    <div><b>${media ? media.toLocaleString('es-ES') : '—'}</b><span>media diaria</span></div>
+    <div><b>${d10} / ${reg.length}</b><span>días 10.000+${reg.length ? ` (${Math.round(d10 / reg.length * 100)} %)` : ''}</span></div>
+    <div><b>${mejor ? mejor.toLocaleString('es-ES') : '—'}</b><span>mejor${mejorF ? ' · ' + fmtFecha(mejorF) : ''}</span></div>
+    <div><b>${reg.length ? tot.toLocaleString('es-ES') : '—'}</b><span>totales</span></div>`;
   if (S.charts.pasos) S.charts.pasos.destroy();
   S.charts.pasos = new Chart($('pasos-chart').getContext('2d'), {
     type: 'bar',
@@ -3035,7 +3004,7 @@ async function iniciar() {
   ['rg-kg', 'rg-kc'].forEach(id => $(id).oninput = rgPintar);
   document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => {
     if (e.target !== m) return;
-    if (m.id === 'modal-registro' || m.id === 'modal-pasos' || m.id === 'modal-datos') { if (S.kp) cerrarTeclado(); return; } // con datos a medio meter, solo se cierra con Cancelar/Guardar
+    if (m.id === 'modal-registro' || m.id === 'modal-pasos' || m.id === 'modal-datos' || m.id === 'modal-objetivo') { if (S.kp) cerrarTeclado(); return; } // con datos a medio meter, solo se cierra con Cancelar/Guardar
     m.classList.add('hidden');
   }));
   try {
