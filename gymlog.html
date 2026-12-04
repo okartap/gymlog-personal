@@ -681,8 +681,7 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
       </div>
     </div>
 
-    <div class="sec-label">🚴 Bici</div>
-    <div class="card" id="stats-bici"><div class="empty">Aún no hay sesiones de bici</div></div>
+
 
   </div>
 
@@ -2649,14 +2648,6 @@ function renderStats() {
   });
   if (S.kp !== 'obj-km') setCampo('obj-km', S.objKm);
 
-  // Bici
-  const bici = S.data.acts.filter(a => a.tipo === 'bici');
-  $('stats-bici').innerHTML = bici.length ? bici.slice(0, 6).map(a => `
-    <div class="row-item">
-      <div><div style="font-weight:500; font-size:13px;">${a.zwift ? esc(a.zwift) : 'Bici'}</div>
-      <div style="font-size:11px; color:var(--txt3);">${fmtFecha(a.fecha)} · ${fmtDur(a.duracion)}${a.distancia ? ' · ' + fmtKm(a.distancia) + ' km' : ''}</div></div>
-      <div style="font-family:'DM Mono',monospace; font-size:14px;">${a.vatios ? a.vatios + ' W' : '—'}</div>
-    </div>`).join('') : '<div class="empty">Aún no hay sesiones de bici</div>';
 }
 
 // ── Logros (se calculan con tus datos, no se guardan aparte) ──
