@@ -417,6 +417,13 @@ body::before { content:''; position:fixed; top:0; left:0; right:0; height:env(sa
 .fz-top { position:sticky; top:env(safe-area-inset-top); z-index:20; background:var(--bg); padding:6px 12px; border-bottom:1px solid var(--border); margin-bottom:8px; }
 .fz-top-fila { display:flex; flex-direction:column; align-items:center; gap:6px; }
 .fz-top-fila b { font-size:14px; font-weight:600; text-align:center; }
+.rr-fila { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--border); text-align:left; }
+.rr-fila:last-child { border-bottom:none; }
+.rr-fila img, .rr-sin { width:44px; height:44px; border-radius:8px; object-fit:cover; flex:none; background:var(--bg2); display:flex; align-items:center; justify-content:center; }
+.rr-txt { min-width:0; }
+.rr-txt b { display:block; font-size:14px; font-weight:600; }
+.rr-txt span { font-size:11px; color:var(--txt2); }
+.fz-top-btns { display:flex; gap:8px; justify-content:center; }
 .fz-term { width:auto !important; padding:7px 16px !important; border-radius:18px !important; }
 .fz-st { display:grid; grid-template-columns:repeat(3,1fr); margin-top:6px; text-align:center; }
 .fz-st small { display:block; font-size:10px; color:var(--txt3); }
@@ -701,7 +708,7 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
 
     <div id="fz-tab-hoy">
       <div class="fz-top">
-        <div class="fz-top-fila"><b id="fz-st-tit"></b><button class="btn btn-primary fz-term" id="fz-terminar" onclick="fzGuardar()">Terminar</button></div>
+        <div class="fz-top-fila"><b id="fz-st-tit"></b><div class="fz-top-btns"><button class="btn btn-ghost fz-term" id="fz-cancelar" onclick="fzCancelar()">Cancelar</button><button class="btn btn-primary fz-term" id="fz-terminar" onclick="fzGuardar()">Terminar</button></div></div>
         <div class="fz-st"><div><small>Duración</small><span id="fz-st-dur">—</span></div><div><small>Volumen</small><span id="fz-st-vol">0 kg</span></div><div><small>Series</small><span id="fz-st-ser">0 de 0</span></div></div>
       </div>
       <div class="card">
@@ -820,6 +827,19 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
     <div class="row2" style="margin-top:6px;" id="m-botones">
       <button class="btn btn-ghost" onclick="closeModal('modal-datos')">Cancelar</button>
       <button class="btn btn-primary" id="m-guardar" onclick="dvGuardar('m')">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Resumen de rutina antes de empezar -->
+<div id="modal-rutina" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="rr-titulo"></div>
+    <div id="rr-lista"></div>
+    <div class="row2" style="margin-top:10px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-rutina')">Cerrar</button>
+      <button class="btn btn-primary" id="rr-empezar">▶ Empezar entreno</button>
     </div>
   </div>
 </div>
@@ -1951,7 +1971,17 @@ function fzCargar(f) {
   const g = S.data.fzSes[f];
   S.fz = { fecha: f, sucio: false, inicio: null, items: g ? g.ejercicios.map(x => ({ ej: x.ej, nombre: x.nombre, tipo: x.tipo, medida: x.medida, series: x.series.map(y => ({ r: y.r, kg: y.kg ?? null, hecho: true })) })) : [] };
 }
-function fzCambio() { S.fz.sucio = true; if (!S.fz.inicio && S.fz.fecha === hoyStr()) S.fz.inicio = Date.now(); fzBorradorGuardar(); fzStats(); }
+// El cronómetro arranca al pulsar «Empezar entreno» (rutina) o, sin rutina, al marcar el primer ✓
+function fzCambio() { S.fz.sucio = true; fzBorradorGuardar(); fzStats(); }
+function fzEmpezar() { if (!S.fz.inicio && S.fz.fecha === hoyStr()) { S.fz.inicio = Date.now(); fzBorradorGuardar(); fzStats(); } }
+function fzCancelar() {
+  if (S.kp) cerrarTeclado();
+  if (!S.fz?.sucio && !S.fz?.inicio) return showToast('No hay ningún entreno en marcha', 'ℹ️');
+  const guardada = !!S.data.fzSes[S.fz.fecha];
+  if (!confirm(guardada ? '¿Descartar los cambios? La sesión vuelve a como estaba guardada.' : '¿Descartar este entreno? Se pierde lo apuntado y se para el cronómetro.')) return;
+  descansoParar(); fzBorradorBorrar(); S.fz = null; pintarSesion();
+  showToast(guardada ? 'Cambios descartados' : 'Entreno cancelado', '↩️');
+}
 function fzStats() {
   if (!S.fz || !$('fz-st-vol')) return;
   let vol = 0, hechas = 0, total = 0;
@@ -1991,9 +2021,10 @@ function pintarSesion() {
     + `<button class="nuevo" onclick="ejAbrir()">＋ Nuevo ejercicio…</button>`;
   const dSem = parseISO(f).getDay(), rSug = RUTINAS.find(r => r.dia === dSem);
   $('fz-rut-sug').textContent = rSug ? `toca ${rSug.nombre}` : 'este día no toca fuerza';
-  $('fz-rutinas').innerHTML = RUTINAS.map(r => `<button class="${rSug?.id === r.id ? 'on' : ''}" onclick="fzCargarRutina('${r.id}')">${r.nombre} · ${DIAS_SEM[r.dia]}</button>`).join('');
+  $('fz-rutinas').innerHTML = RUTINAS.map(r => `<button class="${rSug?.id === r.id ? 'on' : ''}" onclick="fzResumenRutina('${r.id}')">${r.nombre} · ${DIAS_SEM[r.dia]}</button>`).join('');
   $('fz-st-tit').textContent = (S.fz.rutina ? S.fz.rutina + ' · ' : '') + fmtFecha(f);
   $('fz-terminar').textContent = guardada && !S.fz.sucio ? 'Guardada' : 'Terminar';
+  $('fz-cancelar').style.display = S.fz.sucio || S.fz.inicio ? '' : 'none';
   fzStats();
 }
 function fzBloque(it, i) {
@@ -2027,6 +2058,7 @@ function fzHecho(i, j) {
   if (!x.hecho && !(x.r > 0)) { const u = fzUltimo(it.ej, S.fz.fecha)?.series[j]; if (u) { x.r = u.r; if (x.kg == null) x.kg = u.kg ?? null; } }
   if (!x.hecho && !(x.r > 0)) return showToast(`Pon ${it.medida === 'seg' ? 'los segundos' : 'las repeticiones'} de la serie ${j + 1}`, '⚠️');
   x.hecho = !x.hecho;
+  if (x.hecho) fzEmpezar();
   fzCambio();
   const fila = $(`fz-f-${i}-${j}`); fila.classList.toggle('ok', x.hecho);
   setCampo(`fz-k-${i}-${j}`, x.kg); setCampo(`fz-r-${i}-${j}`, x.r);
@@ -2067,6 +2099,28 @@ function fzQuitar(i) {
 }
 // Carga los ejercicios de una rutina: crea en tu lista los que falten y no repite los ya añadidos.
 // Las 2 primeras veces de cada ejercicio entra con 2 series (aprendizaje); después, las series de la rutina con lo de la última vez.
+// Resumen de la rutina antes de empezar: ejercicios, series × reps, descanso y kg de la última vez
+function fzResumenRutina(rid) {
+  if (S.kp) cerrarTeclado();
+  const R = RUTINAS.find(r => r.id === rid); if (!R) return;
+  const buscar = n => ejActivos().find(e => e.nombre.toLowerCase() === n.toLowerCase());
+  const vecesR = Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].rutina === R.nombre).length;
+  const filas = R.items.filter(x => !(x[7] && vecesR < x[7])).map(([nombre, tipo, medida, series, reps, descanso]) => {
+    const e = buscar(nombre);
+    const veces = e ? Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].ejercicios.some(x => x.ej === e.id)).length : 0;
+    const nSer = veces < 2 ? Math.min(2, series) : series, ult = e ? fzUltimo(e.id, S.fz.fecha) : null;
+    const kgs = ult ? ult.series.map(x => x.kg).filter(v => v != null) : [];
+    const ultTxt = kgs.length ? `última vez ${kgC(Math.max(...kgs))} kg${tipo === 'maquina' && /asistid/i.test(nombre) ? ' de ayuda' : ''}` : 'primera vez';
+    const img = imgDe(nombre);
+    return `<div class="rr-fila">${img ? `<img src="img/ej/${img}-0.jpg" alt="">` : '<div class="rr-sin">🏋️</div>'}<div class="rr-txt"><b>${esc(nombre)}</b><span>${nSer} × ${reps}${medida === 'seg' ? ' s' : ''} · descanso ${descanso} s · ${ultTxt}</span></div></div>`;
+  });
+  $('rr-titulo').textContent = `📋 ${R.nombre} · ${filas.length} ejercicios`;
+  $('rr-lista').innerHTML = filas.join('');
+  const hoy = S.fz.fecha === hoyStr();
+  $('rr-empezar').textContent = hoy ? '▶ Empezar entreno' : 'Cargar en este día';
+  $('rr-empezar').onclick = async () => { closeModal('modal-rutina'); await fzCargarRutina(rid); if (hoy) fzEmpezar(); };
+  openModal('modal-rutina');
+}
 async function fzCargarRutina(rid) {
   if (S.kp) cerrarTeclado();
   const R = RUTINAS.find(r => r.id === rid); if (!R) return;
