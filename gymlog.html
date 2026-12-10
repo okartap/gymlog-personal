@@ -509,6 +509,7 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
           <button class="dv-flecha" id="d-sig" onclick="dvMoverDia(1)" aria-label="Día siguiente">›</button>
         </div>
         <div class="hoy-tiny" id="d-nota" style="text-align:center; margin-top:6px;"></div>
+        <button class="hoy-link" style="display:block; margin:8px auto 0;" onclick="abrirPasosLote()">📝 Meter varios días de golpe (pasos, kcal, cerveza) ›</button>
       </div>
       <div id="d-cards"></div>
       <div style="padding:0 12px 8px;"><button class="btn btn-primary" id="d-guardar" onclick="dvGuardar('d')">Guardar día</button></div>
@@ -1691,7 +1692,7 @@ function plCerv(si) {
   if (S.kp) activarCampo(S.kp);
 }
 function abrirPasosLote() {
-  S.pl = { dia: addDias(hoyStr(), -2), borr: {}, cerv: {}, kc: {} };
+  S.pl = { dia: addDias(hoyStr(), -1), borr: {}, cerv: {}, kc: {} };
   pasosLotePintar();
   openModal('modal-pasos');
   $('pl-fecha').onchange = pasosLoteFechaElegida;
