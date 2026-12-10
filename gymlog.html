@@ -423,6 +423,24 @@ body::before { content:''; position:fixed; top:0; left:0; right:0; height:env(sa
 .rr-txt { min-width:0; }
 .rr-txt b { display:block; font-size:14px; font-weight:600; }
 .rr-txt span { font-size:11px; color:var(--txt2); }
+.fz-st-durbox { cursor:pointer; }
+.fz-aviso { font-size:12px; text-align:center; border-radius:8px; padding:5px 8px; margin:6px 0 2px; }
+.fz-ej.av1 { border-color:#d9b44a; }
+.fz-ej.av1 .fz-aviso { background:rgba(217,180,74,.15); color:#e8cd7a; }
+.fz-ej.av2 { border-color:#ec8f45; box-shadow:0 0 12px 1px rgba(236,143,69,.45); }
+.fz-ej.av2 .fz-aviso { background:rgba(236,143,69,.16); color:#f3b27e; }
+.fz-ej.av3 { border-color:#ec5a5a; animation:fzLuz 1.6s ease-in-out infinite; }
+.fz-ej.av3 .fz-aviso { background:rgba(236,90,90,.17); color:#f4a3a3; font-weight:600; }
+@keyframes fzLuz { 0%,100% { box-shadow:0 0 0 0 rgba(236,90,90,0); } 50% { box-shadow:0 0 16px 3px rgba(236,90,90,.65); } }
+.fz-toca { display:inline-block; margin-left:6px; font-size:11px; border-radius:8px; padding:2px 7px; }
+.fz-toca.sube { background:rgba(120,200,140,.18); color:var(--sc); }
+.fz-toca.baja { background:rgba(236,143,69,.18); color:#f3b27e; }
+.fz-marca { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; flex-wrap:wrap; }
+.fz-marca span { font-size:11px; color:var(--txt3); }
+.fz-marca button { background:var(--bg2); color:var(--txt2); border:1px solid var(--border); border-radius:10px; padding:6px 10px; font:inherit; font-size:12px; cursor:pointer; }
+.fz-marca button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.fz-marca button.on.sube { background:var(--sc); border-color:var(--sc); }
+.fz-marca button.on.baja { background:#ec8f45; border-color:#ec8f45; }
 .fz-top-btns { display:flex; gap:8px; justify-content:center; }
 .fz-term { width:auto !important; padding:7px 16px !important; border-radius:18px !important; }
 .fz-st { display:grid; grid-template-columns:repeat(3,1fr); margin-top:6px; text-align:center; }
@@ -500,7 +518,7 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
       <summary class="sec-label">Historial</summary>
       <div class="hist-filtro">
         <select id="hist-tipo" onchange="histFiltro(this.value)">
-          <option value="todas">Todas</option><option value="andar">Andar</option><option value="bici">Bici</option><option value="fuerza">Fuerza</option>
+          <option value="todas">Todas</option><option value="andar">Andar</option><option value="bici">Bici</option><option value="eliptica">Elíptica</option><option value="fuerza">Fuerza</option>
         </select>
       </div>
       <div class="card lista" id="hoy-recientes"><div class="empty">Sin actividades</div></div>
@@ -708,8 +726,8 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
 
     <div id="fz-tab-hoy">
       <div class="fz-top">
-        <div class="fz-top-fila"><b id="fz-st-tit"></b><div class="fz-top-btns"><button class="btn btn-ghost fz-term" id="fz-cancelar" onclick="fzCancelar()">Cancelar</button><button class="btn btn-primary fz-term" id="fz-terminar" onclick="fzGuardar()">Terminar</button></div></div>
-        <div class="fz-st"><div><small>Duración</small><span id="fz-st-dur">—</span></div><div><small>Volumen</small><span id="fz-st-vol">0 kg</span></div><div><small>Series</small><span id="fz-st-ser">0 de 0</span></div></div>
+        <div class="fz-top-fila"><b id="fz-st-tit"></b><div class="fz-top-btns"><button class="btn btn-ghost fz-term" id="fz-cancelar" onclick="fzCancelar()">Cancelar</button><button class="btn btn-primary fz-term" id="fz-terminar" onclick="fzTerminar()">Terminar</button></div></div>
+        <div class="fz-st"><div class="fz-st-durbox" onclick="fzDurAbrir(false)" title="Cambiar duración"><small>Duración ✏️</small><span id="fz-st-dur">—</span></div><div><small>Volumen</small><span id="fz-st-vol">0 kg</span></div><div><small>Series</small><span id="fz-st-ser">0 de 0</span></div></div>
       </div>
       <div class="card">
         <div class="dv-nav-fila">
@@ -724,10 +742,12 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
         <div class="fz-chips" id="fz-rutinas"></div>
       </div>
       <div id="fz-sesion"></div>
+      <div class="sec-label">🏃 Cardio final</div>
+      <div id="fz-cardio"></div>
       <div class="sec-label">Añadir de tu lista</div>
       <div class="card"><div class="fz-chips" id="fz-add"></div></div>
       <div style="padding:0 12px 8px;">
-        <button class="btn btn-ghost" id="fz-guardar" onclick="fzGuardar()">Terminar y guardar</button>
+        <button class="btn btn-ghost" id="fz-guardar" onclick="fzTerminar()">Terminar y guardar</button>
         <div class="hoy-tiny" style="text-align:center; margin-top:6px;">Se guardan las series marcadas con ✓ · el día cuenta como fuerza hecha</div>
       </div>
       <div class="card hoy-c">
@@ -827,6 +847,19 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
     <div class="row2" style="margin-top:6px;" id="m-botones">
       <button class="btn btn-ghost" onclick="closeModal('modal-datos')">Cancelar</button>
       <button class="btn btn-primary" id="m-guardar" onclick="dvGuardar('m')">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Duración del entreno de fuerza -->
+<div id="modal-fz-dur" class="modal-overlay hidden">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="fzd-tit">⏱ Duración del entreno</div>
+    <div class="input-wrap"><label>Horas · minutos · segundos</label><div class="fecha-sel dur-sel" id="fzd-sel"></div></div>
+    <div class="row2" style="margin-top:6px;">
+      <button class="btn btn-ghost" onclick="closeModal('modal-fz-dur')">Volver</button>
+      <button class="btn btn-primary" id="fzd-ok" onclick="fzDurOk()">Guardar entreno</button>
     </div>
   </div>
 </div>
@@ -1055,6 +1088,7 @@ const KP_DEC = { 'rg-peso': 1, 'peso-objetivo': 1, 'ed-distancia': 2 };
     { ids: [p + '-km1', p + '-kcal1', p + '-fc1'] }, { ids: [p + '-km2', p + '-kcal2', p + '-fc2'] });
   Object.assign(KP_DEC, { [p + '-peso']: 1, [p + '-grasa']: 1, [p + '-musc']: 1, [p + '-km1']: 2, [p + '-km2']: 2 });
 });
+KP_GRUPOS.push({ ids: ['fc-km1', 'fc-kcal1', 'fc-fc1'] }); KP_DEC['fc-km1'] = 2; // cardio final (Fuerza)
 const numCampo = id => num(getCampo(id).replace(',', '.'));
 function getCampo(id) { return $(id).dataset.raw ?? ''; } // valor sin puntos de miles; el peso con coma decimal
 function setCampo(id, v) {
@@ -1221,8 +1255,25 @@ async function cargarTodo() {
     ejercicios: ejercicios.filter(e => e.nombre).sort((a, b) => (a._ts || 0) - (b._ts || 0)), fzSes };
 }
 
+// Una sola vez: «Dominadas asistidas en máquina» era en realidad la Vertical Traction (jalón) → nombre nuevo y kg normales (más = mejor)
+async function migrarJalon() {
+  const viejos = S.data.ejercicios.filter(e => /dominadas? asistidas?/i.test(e.nombre));
+  if (!viejos.length) return false;
+  const NUEVO = 'Vertical Traction (jalón)', ids = new Set(viejos.map(e => e.id));
+  try {
+    const T = viejos.map(e => window._fb.update('ejercicios', e.id, { nombre: NUEVO, nota: 'Jalón en máquina · 10–12 reps · prepara las dominadas' }));
+    Object.entries(S.data.fzSes).forEach(([f, g]) => {
+      if (!g.ejercicios.some(x => ids.has(x.ej))) return;
+      const { id, _col, ...doc } = g;
+      T.push(window._fb.save('fuerza_sesiones', f, { ...doc, ejercicios: g.ejercicios.map(x => ids.has(x.ej) ? { ...x, nombre: NUEVO } : x) }));
+    });
+    await Promise.all(T);
+    return true;
+  } catch (e) { console.warn('migrarJalon', e); return false; }
+}
 async function refrescar() {
   await cargarTodo();
+  if (await migrarJalon()) await cargarTodo();
   renderPantalla(S.pantalla);
 }
 
@@ -1305,8 +1356,9 @@ function renderPantalla(p) {
 // Fila compacta de actividad hecha: círculo con icono y tipo · cifras en columnas · ⋯ (Editar / Borrar)
 function filaAct(a, conFecha) {
   const esBici = a.tipo === 'bici', esFz = a.tipo === 'fuerza';
-  const ico = esFz ? '💪' : esBici ? '🚴' : a.tipo === 'correr' ? '🏃' : '🚶';
-  const tipo = esFz ? 'Fuerza' : esBici ? 'Bici' : a.tipo === 'correr' ? 'Correr' : 'Caminata';
+  const eli = a.tipo === 'eliptica';
+  const ico = esFz ? '💪' : esBici ? '🚴' : eli ? '⛷️' : a.tipo === 'correr' || a.caco ? '🏃' : '🚶';
+  const tipo = esFz ? 'Fuerza' : esBici ? 'Bici' : eli ? 'Elíptica' : a.caco ? 'CACO' : a.tipo === 'correr' ? 'Correr' : 'Caminata';
   const c = (v, u) => `<div><b>${v}</b><span>${u}</span></div>`;
   let cifras;
   if (esFz) {
@@ -1450,7 +1502,7 @@ function renderInicio() {
 // Datos: últimas actividades (incluidas las de hoy)
 // Historial plegable con filtro por actividad: 10 de entrada y «Ver más» carga otras 10
 const HIST_PASO = 10;
-const HIST_FILTROS = { todas: () => true, andar: a => a.tipo !== 'bici' && a.tipo !== 'fuerza', bici: a => a.tipo === 'bici', fuerza: a => a.tipo === 'fuerza' };
+const HIST_FILTROS = { todas: () => true, andar: a => a.tipo !== 'bici' && a.tipo !== 'fuerza' && a.tipo !== 'eliptica', bici: a => a.tipo === 'bici', eliptica: a => a.tipo === 'eliptica', fuerza: a => a.tipo === 'fuerza' };
 function histFiltro(v) { S.histTipo = v; S.histN = HIST_PASO; renderRecientes(); }
 function histMas() { S.histN = (S.histN || HIST_PASO) + HIST_PASO; renderRecientes(); }
 function renderRecientes() {
@@ -1712,8 +1764,9 @@ function tarjetaDia(pre, f, conCabecera) {
     <div class="row3">${campo(pre, 'pasos', 'Pasos')}${campo(pre, 'kg', 'Kcal gastadas')}${campo(pre, 'kc', 'Kcal consumidas')}</div>
     ${f >= DESDE_CERVEZA ? `<div class="dv-cerv"><span>🍺 ¿Cerveza?</span><div class="seg"><button id="${pre}-cerv-no" onclick="dvCerv('${pre}', false)">No</button><button id="${pre}-cerv-si" onclick="dvCerv('${pre}', true)">Sí</button></div></div>` : ''}</div>`;
 }
-function formCardio(pre, n) {
-  return `<div class="seg dv-tipos"><button id="${pre}-t${n}-caminar" onclick="dvTipo('${pre}', ${n}, 'caminar')">🚶 Caminar</button><button id="${pre}-t${n}-bici" onclick="dvTipo('${pre}', ${n}, 'bici')">🚴 Bici</button></div>
+const CARDIO_TIPOS = { caminar: '🚶 Caminar', caco: '🏃 CACO', eliptica: '⛷️ Elíptica', bici: '🚴 Bici' };
+function formCardio(pre, n, tipos = ['caminar', 'bici']) {
+  return `<div class="seg dv-tipos">${tipos.map(t => `<button id="${pre}-t${n}-${t}" onclick="dvTipo('${pre}', ${n}, '${t}')">${CARDIO_TIPOS[t]}</button>`).join('')}</div>
     <div class="input-wrap"><label>Duración</label><div class="fecha-sel dur-sel" id="${pre}-dur${n}"></div></div>
     <div class="row3">${campo(pre, 'km' + n, 'Km')}${campo(pre, 'kcal' + n, 'Kcal')}${campo(pre, 'fc' + n, 'FC media')}</div>
     <div class="row2"><div class="input-wrap"><label>Rodilla izq.</label><select class="inp" id="${pre}-rod${n}">${opcionesDolor()}</select></div>
@@ -1761,7 +1814,7 @@ function dvCerv(pre, v) {
 }
 function dvTipo(pre, n, t) {
   S.dvTipo = S.dvTipo || {}; S.dvTipo[pre] = t;
-  $(`${pre}-t${n}-caminar`)?.classList.toggle('on', t === 'caminar'); $(`${pre}-t${n}-bici`)?.classList.toggle('on', t === 'bici');
+  Object.keys(CARDIO_TIPOS).forEach(k => $(`${pre}-t${n}-${k}`)?.classList.toggle('on', t === k));
 }
 function dvRepintar(pre) { if (pre === 'd') pintarDatosDia(); else pintarModalDatos(); }
 
@@ -1886,7 +1939,7 @@ const DESC_OPC = [45, 60, 75, 90, 120], DESC_DEF = 90;
 // Rutina de 4 días (tren superior / inferior). [nombre, tipo, medida, series, reps o segundos, descanso s, nota, desde (nº de veces hecha la rutina antes de incluirlo)]
 const RUTINAS = [
   { id: 'supA', nombre: 'Superior A', dia: 1, items: [
-    ['Dominadas asistidas en máquina', 'maquina', 'reps', 3, 6, 90, 'Kg = ayuda de la máquina · bájala cuando hagas 3×8'],
+    ['Vertical Traction (jalón)', 'maquina', 'reps', 3, 10, 90, 'Jalón en máquina · 10–12 reps · prepara las dominadas'],
     ['Press de pecho en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Jalón al pecho', 'maquina', 'reps', 3, 10, 90, 'En polea · 10–12 reps'],
     ['Remo sentado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Crunch abdominal en máquina', 'maquina', 'reps', 2, 12, 60, '12–15 reps · sin tirar del cuello'] ] },
   { id: 'infA', nombre: 'Inferior A', dia: 2, items: [
@@ -1894,7 +1947,7 @@ const RUTINAS = [
     ['Hip thrust', 'maquina', 'reps', 3, 10, 90, 'En máquina o puente de glúteo · 10–12 reps'], ['Prensa a una pierna', 'maquina', 'reps', 2, 10, 60, 'Ligera · por pierna · empieza por la izquierda'],
     ['Abductor en máquina', 'maquina', 'reps', 2, 15, 60, ''], ['Plancha lateral', 'corporal', 'seg', 2, 20, 45, 'Por lado · 20–30 s'] ] },
   { id: 'supB', nombre: 'Superior B', dia: 4, items: [
-    ['Dominadas asistidas en máquina', 'maquina', 'reps', 3, 6, 90, 'Kg = ayuda de la máquina · bájala cuando hagas 3×8'],
+    ['Vertical Traction (jalón)', 'maquina', 'reps', 3, 10, 90, 'Jalón en máquina · 10–12 reps · prepara las dominadas'],
     ['Press inclinado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
     ['Remo en máquina a una mano', 'maquina', 'reps', 3, 10, 75, 'Por brazo · empieza por la izquierda'],
     ['Contractor inverso', 'maquina', 'reps', 2, 12, 60, 'Pec deck al revés, de cara a la máquina · 12–15 reps'],
@@ -1934,7 +1987,7 @@ function renderFuerza() {
 
 // ── Fotos de los ejercicios (free-exercise-db, dominio público; copiadas en img/ej) ──
 const EJ_IMG = [
-  [/dominadas? asistidas?/, 'band_assisted_pull-up'], [/escapular/, 'scapular_pull-up'], [/dominadas?/, 'pullups'],
+  [/dominadas? asistidas?/, 'band_assisted_pull-up'], [/vertical traction/, 'wide-grip_lat_pulldown'], [/escapular/, 'scapular_pull-up'], [/dominadas?/, 'pullups'],
   [/press (de )?pecho/, 'leverage_chest_press'], [/press inclinado/, 'leverage_incline_chest_press'], [/press (de )?hombro/, 'leverage_shoulder_press'],
   [/agarre neutro|jal[oó]n.*(estrecho|neutro)/, 'v-bar_pulldown'], [/jal[oó]n/, 'wide-grip_lat_pulldown'], [/remo.*m[aá]quina.*una mano|remo.*una mano.*m[aá]quina/, 'leverage_iso_row'], [/remo a una mano|remo.*mancuerna/, 'one-arm_dumbbell_row'], [/remo/, 'seated_cable_rows'],
   [/crunch/, 'ab_crunch_machine'], [/contractor inverso|pec deck/, 'reverse_machine_flyes'], [/patada de gl[uú]teo/, 'one-legged_cable_kickback'], [/face pull/, 'face_pull'], [/pallof/, 'pallof_press'], [/prensa/, 'leg_press'], [/curl femoral tumbado|femoral tumbado/, 'lying_leg_curls'], [/curl femoral/, 'seated_leg_curl'],
@@ -1967,7 +2020,7 @@ function fzCargar(f) {
   const b = fzBorradorLeer(f);
   if (b) { S.fz = b; return; }
   const g = S.data.fzSes[f];
-  S.fz = { fecha: f, sucio: false, inicio: null, items: g ? g.ejercicios.map(x => ({ ej: x.ej, nombre: x.nombre, tipo: x.tipo, medida: x.medida, series: x.series.map(y => ({ r: y.r, kg: y.kg ?? null, hecho: true })) })) : [] };
+  S.fz = { fecha: f, sucio: false, inicio: null, items: g ? g.ejercicios.map(x => ({ ej: x.ej, nombre: x.nombre, tipo: x.tipo, medida: x.medida, marca: x.marca || 'igual', series: x.series.map(y => ({ r: y.r, kg: y.kg ?? null, hecho: true })) })) : [] };
 }
 // El cronómetro arranca al pulsar «Empezar entreno» (rutina) o, sin rutina, al marcar el primer ✓
 function fzCambio() { S.fz.sucio = true; fzBorradorGuardar(); fzStats(); }
@@ -1987,10 +2040,44 @@ function fzStats() {
   $('fz-st-vol').textContent = fmtN(Math.round(vol)) + ' kg';
   $('fz-st-ser').textContent = `${hechas} de ${total}`;
   const g = S.data.fzSes[S.fz.fecha];
-  const seg = S.fz.inicio ? Math.round((Date.now() - S.fz.inicio) / 1000) : g?.duracion ? Math.round(g.duracion * 60) : 0;
+  const seg = S.fz.durManual != null ? Math.round(S.fz.durManual * 60) : S.fz.inicio ? Math.round((Date.now() - S.fz.inicio) / 1000) : g?.duracion ? Math.round(g.duracion * 60) : 0;
   $('fz-st-dur').textContent = seg ? (seg >= 3600 ? `${Math.floor(seg / 3600)}:${String(Math.floor(seg % 3600 / 60)).padStart(2, '0')}:${String(seg % 60).padStart(2, '0')}` : fmtReloj(seg)) : '—';
 }
-setInterval(() => { if (S.pantalla === 'fuerza' && (S.fzTabAct || 'hoy') === 'hoy' && S.fz?.inicio) fzStats(); }, 1000);
+setInterval(() => { if (S.pantalla === 'fuerza' && (S.fzTabAct || 'hoy') === 'hoy' && S.fz?.inicio && S.fz.durManual == null) fzStats(); }, 1000);
+// Duración: al Terminar se muestra la calculada y se puede corregir; tocando «Duración» se cambia en cualquier momento
+function fzDurActual() {
+  const g = S.data.fzSes[S.fz.fecha];
+  return S.fz.durManual != null ? S.fz.durManual : S.fz.inicio ? (Date.now() - S.fz.inicio) / 60000 : g?.duracion ?? null;
+}
+function fzDurAbrir(alTerminar) {
+  if (S.kp) cerrarTeclado();
+  if (!S.fz?.items.length && !S.data.fzSes[S.fz?.fecha]) return showToast('Aún no hay entreno', 'ℹ️');
+  S.fzDurTerminar = !!alTerminar;
+  const m = fzDurActual();
+  montarDurSel('fzd-sel', m == null ? 60 : Math.round(m));
+  $('fzd-tit').textContent = alTerminar ? '⏱ ¿Cuánto ha durado el entreno?' : '⏱ Duración del entreno';
+  $('fzd-ok').textContent = alTerminar ? 'Guardar entreno' : 'Aplicar';
+  openModal('modal-fz-dur');
+}
+async function fzDurOk() {
+  const min = Math.round(leerDurSel('fzd-sel'));
+  if (!(min > 0) || min > 600) return showToast('Duración no válida', '⚠️');
+  S.fz.durManual = min;
+  closeModal('modal-fz-dur');
+  if (S.fzDurTerminar) return fzGuardar();
+  const g = S.data.fzSes[S.fz.fecha];
+  if (g && !S.fz.sucio && !S.fz.inicio) { // sesión ya guardada: se cambia directamente
+    try { await conTiempo(window._fb.update('fuerza_sesiones', S.fz.fecha, { duracion: min })); showToast('Duración cambiada', '⏱'); S.fz = null; await refrescar(); }
+    catch (e) { errorFb(e, 'guardar'); }
+    return;
+  }
+  fzCambio();
+}
+function fzTerminar() {
+  if (S.kp) cerrarTeclado();
+  if (!S.fz.items.length) return fzGuardar();
+  fzDurAbrir(true);
+}
 function pintarSesion() {
   const hoy = hoyStr();
   if (!S.fzFecha || S.fzFecha > hoy) S.fzFecha = hoy;
@@ -2012,7 +2099,8 @@ function pintarSesion() {
     KP_GRUPOS.push({ ids });
     it.series.forEach((x, j) => { setCampo(`fz-k-${i}-${j}`, x.kg); setCampo(`fz-r-${i}-${j}`, x.r); });
   });
-  const enSesion = new Set(S.fz.items.map(x => x.ej)), libres = ejActivos().filter(e => !enSesion.has(e.id));
+  const enSesion = new Set(S.fz.items.map(x => x.ej)), nomSesion = new Set(S.fz.items.map(x => x.nombre.toLowerCase())), vistos = new Set();
+  const libres = ejActivos().filter(e => { const k = e.nombre.toLowerCase(); if (enSesion.has(e.id) || nomSesion.has(k) || vistos.has(k)) return false; vistos.add(k); return true; });
   const sug = ejActivos().length ? [] : EJ_SUGERIDOS;
   $('fz-add').innerHTML = libres.map(e => `<button onclick="fzAnadir('${e.id}')">＋ ${esc(e.nombre)}</button>`).join('')
     + sug.map((x, k) => `<button onclick="ejCrearSugerido(${k})">＋ ${x[0]}</button>`).join('')
@@ -2023,13 +2111,70 @@ function pintarSesion() {
   $('fz-st-tit').textContent = (S.fz.rutina ? S.fz.rutina + ' · ' : '') + fmtFecha(f);
   $('fz-terminar').textContent = guardada && !S.fz.sucio ? 'Guardada' : 'Terminar';
   $('fz-cancelar').style.display = S.fz.sucio || S.fz.inicio ? '' : 'none';
+  pintarFzCardio();
   fzStats();
+}
+// Sesiones seguidas (antes de la fecha) con el mismo peso máximo en un ejercicio · 0 si no lleva peso
+const AVISO_PESO = [3, 4, 5];
+function fzMismoPeso(ejId, antesDe) {
+  const kgs = Object.keys(S.data.fzSes).filter(f => f < antesDe).sort().reverse()
+    .map(f => S.data.fzSes[f].ejercicios.find(x => x.ej === ejId)).filter(Boolean)
+    .map(x => Math.max(0, ...x.series.map(y => y.kg || 0)));
+  if (!kgs.length || !(kgs[0] > 0)) return { n: 0, kg: 0 };
+  let n = 0; while (n < kgs.length && kgs[n] === kgs[0]) n++;
+  return { n, kg: kgs[0] };
+}
+function fzAviso(ejId) {
+  const { n, kg } = fzMismoPeso(ejId, S.fz.fecha);
+  if (n < AVISO_PESO[0]) return { cls: '', txt: '' };
+  if (n >= AVISO_PESO[2]) return { cls: ' av3', txt: `🔴 Llevas ${n} sesiones con ${kgC(kg)} kg · ¿subes la próxima?` };
+  return { cls: n >= AVISO_PESO[1] ? ' av2' : ' av1', txt: `${n >= AVISO_PESO[1] ? '🟠' : '🟡'} ${n} sesiones seguidas con ${kgC(kg)} kg` };
+}
+function fzMarca(i, m) { const it = S.fz.items[i]; it.marca = it.marca === m ? 'igual' : m; fzCambio(); pintarSesion(); }
+// Cardio al acabar la fuerza: se guarda como un cardio más de ese día (cuenta para tus 2 cardios)
+function pintarFzCardio() {
+  const f = S.fz.fecha, hechos = cardiosDe(f);
+  let h = hechos.map(a => `<div class="card fa-card">${filaAct(a, false)}</div>`).join('');
+  if (hechos.length >= MAX_CARDIO) h += `<div class="hoy-tiny" style="text-align:center;">Ya tienes ${MAX_CARDIO} sesiones de cardio este día.</div>`;
+  else if (!S.fzCardioAbierto) h += `<div class="card"><button class="dv-add" onclick="S.fzCardioAbierto = true; pintarFzCardio()">＋ Añadir cardio final</button></div>`;
+  else h += `<div class="card">${formCardio('fc', 1, ['caminar', 'caco', 'eliptica', 'bici'])}
+    <div class="row2" style="margin-top:6px;"><button class="btn btn-ghost" onclick="S.fzCardioAbierto = false; pintarFzCardio()">Cancelar</button><button class="btn btn-primary" id="fc-guardar" onclick="fzCardioGuardar()">Guardar cardio</button></div></div>`;
+  $('fz-cardio').innerHTML = h;
+  if (S.fzCardioAbierto && $('fc-dur1')) {
+    montarDurSel('fc-dur1', 30);
+    ['fc-rod1', 'fc-pie1'].forEach(id => { $(id).value = ''; marcarVacio($(id)); $(id).addEventListener('change', () => marcarVacio($(id))); });
+    S.dvTipo = S.dvTipo || {}; dvTipo('fc', 1, S.dvTipo.fc || 'caminar');
+  }
+}
+async function fzCardioGuardar() {
+  if (S.kp) cerrarTeclado();
+  const f = S.fz.fecha;
+  const leer = (id, min, max) => { const t = getCampo(id).trim().replace(',', '.'); if (t === '') return null; const n = parseFloat(t); return isNaN(n) || n < min || n > max ? NaN : n; };
+  const dur = leerDurSel('fc-dur1'), km = leer('fc-km1', 0, 300), kcal = leer('fc-kcal1', 0, 10000), fc = leer('fc-fc1', 30, 230);
+  const rod = $('fc-rod1').value, pie = $('fc-pie1').value;
+  if (!(dur > 0)) return showToast('Añade la duración del cardio', '⚠️');
+  if ([km, kcal, fc].some(Number.isNaN)) return showToast('Revisa km, kcal o FC', '⚠️');
+  if (cardiosDe(f).length >= MAX_CARDIO) return showToast(`Ya hay ${MAX_CARDIO} cardios ese día`, 'ℹ️');
+  const t = S.dvTipo?.fc || 'caminar';
+  const d = { fecha: f, tipo: t === 'caco' ? 'caminar' : t, duracion: dur };
+  if (t === 'caco') d.caco = true;
+  if (km != null) d.distancia = km; if (kcal != null) d.calorias = Math.round(kcal); if (fc != null) d.fc_media = Math.round(fc);
+  if (rod !== '') d.dolor_rodilla = parseInt(rod); if (pie !== '') d.dolor_pie = parseInt(pie);
+  $('fc-guardar').disabled = true;
+  try {
+    await conTiempo(window._fb.add('actividades', d));
+    S.fzCardioAbierto = false;
+    showToast('Cardio guardado', '✅');
+    const borrador = S.fz; await refrescar(); S.fz = borrador; pintarSesion();
+  } catch (e) { errorFb(e, 'guardar'); if ($('fc-guardar')) $('fc-guardar').disabled = false; }
 }
 function fzBloque(it, i) {
   const ult = fzUltimo(it.ej, S.fz.fecha), seg = it.medida === 'seg', corp = it.tipo === 'corporal', d = ejDe(it.ej)?.descanso || DESC_DEF, nota = ejDe(it.ej)?.nota;
   const ant = j => { const x = ult?.series[j]; return x ? `${x.kg ? kgC(x.kg) + '×' : ''}${x.r}${seg ? ' s' : ''}` : '—'; };
-  return `<div class="card fz-ej">
-    <div class="fz-ej-hd">${fotoEj(it)}<div class="fz-ej-tit"><b>${esc(it.nombre)}</b><span class="dv-tag">${EJ_TIPO[it.tipo] || ''}</span></div><button class="fz-x" onclick="fzQuitar(${i})" aria-label="Quitar ejercicio">✕</button></div>
+  const av = fzAviso(it.ej), mk = it.marca || 'igual', tocaSubir = ult?.marca === 'sube', tocaBajar = ult?.marca === 'baja';
+  return `<div class="card fz-ej${av.cls}">
+    <div class="fz-ej-hd">${fotoEj(it)}<div class="fz-ej-tit"><b>${esc(it.nombre)}</b><span class="dv-tag">${EJ_TIPO[it.tipo] || ''}</span>${tocaSubir ? '<span class="fz-toca sube">⬆ Toca subir</span>' : tocaBajar ? '<span class="fz-toca baja">⬇ Toca bajar</span>' : ''}</div><button class="fz-x" onclick="fzQuitar(${i})" aria-label="Quitar ejercicio">✕</button></div>
+    ${av.txt ? `<div class="fz-aviso">${av.txt}</div>` : ''}
     <div class="fz-chips2"><button class="fz-reloj" onclick="ejAbrir('${it.ej}')">⏱ Descanso ${fmtReloj(d)}</button>${nota ? `<span class="fz-nota2">${esc(nota)}</span>` : ''}</div>
     <div class="fz-t fz-th"><span>Serie</span><span>Anterior</span><span>${corp ? 'Lastre' : /asistid/i.test(it.nombre) ? 'Ayuda' : 'Kg'}</span><span>${seg ? 'Seg' : 'Reps'}</span><span>✓</span></div>
     ${it.series.map((x, j) => `<div class="fz-t${x.hecho ? ' ok' : ''}" id="fz-f-${i}-${j}">
@@ -2039,6 +2184,7 @@ function fzBloque(it, i) {
       <input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="fz-r-${i}-${j}" aria-label="${seg ? 'Segundos' : 'Reps'} serie ${j + 1}">
       <button class="fz-ck" onclick="fzHecho(${i}, ${j})" aria-label="Serie hecha">✓</button></div>`).join('')}
     <button class="fz-addser" onclick="fzAnadirSerie(${i})">＋ Añadir serie</button>
+    <div class="fz-marca"><span>Próxima vez</span><button class="${mk === 'baja' ? 'on baja' : ''}" onclick="fzMarca(${i}, 'baja')">⬇ Bajar</button><button class="${mk === 'igual' ? 'on' : ''}" onclick="fzMarca(${i}, 'igual')">= Igual</button><button class="${mk === 'sube' ? 'on sube' : ''}" onclick="fzMarca(${i}, 'sube')">⬆ Subir</button></div>
   </div>`;
 }
 // Cada tecla del teclado propio lanza 'input' (sin burbujeo): se escucha en captura y actualiza la serie
@@ -2108,7 +2254,7 @@ function fzResumenRutina(rid) {
     const veces = e ? Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].ejercicios.some(x => x.ej === e.id)).length : 0;
     const nSer = veces < 2 ? Math.min(2, series) : series, ult = e ? fzUltimo(e.id, S.fz.fecha) : null;
     const kgs = ult ? ult.series.map(x => x.kg).filter(v => v != null) : [];
-    const ultTxt = kgs.length ? `última vez ${kgC(Math.max(...kgs))} kg${tipo === 'maquina' && /asistid/i.test(nombre) ? ' de ayuda' : ''}` : 'primera vez';
+    const ultTxt = (ult?.marca === 'sube' ? '⬆ toca subir · ' : ult?.marca === 'baja' ? '⬇ toca bajar · ' : '') + (kgs.length ? `última vez ${kgC(Math.max(...kgs))} kg${tipo === 'maquina' && /asistid/i.test(nombre) ? ' de ayuda' : ''}` : 'primera vez');
     const img = imgDe(nombre);
     return `<div class="rr-fila">${img ? `<img src="img/ej/${img}-0.jpg" alt="">` : '<div class="rr-sin">🏋️</div>'}<div class="rr-txt"><b>${esc(nombre)}</b><span>${nSer} × ${reps}${medida === 'seg' ? ' s' : ''} · descanso ${descanso} s · ${ultTxt}</span></div></div>`;
   });
@@ -2171,8 +2317,8 @@ async function fzGuardar() {
     if (it.series.some(x => !(x.r > 0))) return showToast(`Revisa ${it.medida === 'seg' ? 'los segundos' : 'las repeticiones'} de ${it.nombre}`, '⚠️');
     if (it.series.some(x => x.kg != null && (x.kg < 0 || x.kg > 500))) return showToast(`Revisa el peso de ${it.nombre}`, '⚠️');
   }
-  const doc = { fecha: f, ejercicios: items.map(it => ({ ej: it.ej, nombre: it.nombre, tipo: it.tipo, medida: it.medida, series: it.series.map(x => (x.kg ? { r: x.r, kg: x.kg } : { r: x.r })) })) };
-  const dur = S.fz.inicio ? Math.round((Date.now() - S.fz.inicio) / 60000) : previa?.duracion;
+  const doc = { fecha: f, ejercicios: items.map(it => ({ ej: it.ej, nombre: it.nombre, tipo: it.tipo, medida: it.medida, ...(it.marca && it.marca !== 'igual' ? { marca: it.marca } : {}), series: it.series.map(x => (x.kg ? { r: x.r, kg: x.kg } : { r: x.r })) })) };
+  const dur = S.fz.durManual != null ? S.fz.durManual : S.fz.inicio ? Math.round((Date.now() - S.fz.inicio) / 60000) : previa?.duracion;
   if (dur) doc.duracion = dur;
   if (S.fz.rutina || previa?.rutina) doc.rutina = S.fz.rutina || previa.rutina;
   $('fz-terminar').disabled = true; $('fz-guardar').disabled = true;
@@ -2729,7 +2875,7 @@ function datosCopia() {
   const d = S.data, asc = (a, b) => a.fecha.localeCompare(b.fecha), v = x => (x == null ? '' : x);
   return {
     'Actividades': [...d.acts].sort(asc).map(a => ({
-      'Fecha': a.fecha, 'Tipo': a.tipo === 'bici' ? 'Bici' : a.tipo === 'fuerza' ? 'Fuerza' : a.tipo === 'correr' ? 'Correr' : 'Caminata',
+      'Fecha': a.fecha, 'Tipo': a.tipo === 'bici' ? 'Bici' : a.tipo === 'fuerza' ? 'Fuerza' : a.tipo === 'eliptica' ? 'Elíptica' : a.caco ? 'CACO' : a.tipo === 'correr' ? 'Correr' : 'Caminata',
       'Duración (min)': v(a.duracion), 'Duración (h:mm:ss)': a.duracion ? fmtDur(a.duracion) : '', 'Distancia (km)': v(a.distancia), 'Calorías': v(a.calorias), 'FC media (ppm)': v(a.fc_media),
       'Vatios medios': v(a.vatios), 'Entreno Zwift': v(a.zwift), 'Dolor rodilla izq. (0-10)': v(a.dolor_rodilla), 'Dolor pie dcho. (0-10)': v(a.dolor_pie), 'Notas': v(a.notas)
     })),
@@ -2780,7 +2926,7 @@ function prepararImport(wb) {
   hoja('Actividades').forEach((r, i) => {
     const fecha = fechaImport(r['Fecha']), dur = num(r['Duración (min)']);
     const t = String(r['Tipo'] || '').toLowerCase();
-    const tipo = t.includes('bici') ? 'bici' : t.includes('fuerza') ? 'fuerza' : t.includes('correr') ? 'correr' : 'caminar';
+    const tipo = t.includes('bici') ? 'bici' : t.includes('fuerza') ? 'fuerza' : t.includes('el') && t.includes('ptica') ? 'eliptica' : t.includes('correr') ? 'correr' : 'caminar';
     if (!fecha || (tipo !== 'fuerza' && (!dur || dur <= 0))) { P.errores.push(`Actividades, fila ${i + 2}: falta fecha o duración`); return; }
     const k = claveAct(fecha, tipo, dur);
     if (existentes.has(k)) { P.saltados++; return; }
@@ -2789,6 +2935,7 @@ function prepararImport(wb) {
     const d = { fecha, tipo, duracion: dur, distancia: num(r['Distancia (km)']), calorias: num(r['Calorías']), fc_media: num(r['FC media (ppm)']),
       vatios: num(r['Vatios medios']), zwift: r['Entreno Zwift'] ? String(r['Entreno Zwift']) : null,
       dolor_rodilla: num(r['Dolor rodilla izq. (0-10)']), dolor_pie: num(r['Dolor pie dcho. (0-10)']), notas: r['Notas'] ? String(r['Notas']) : null };
+    if (t.includes('caco')) d.caco = true;
     Object.keys(d).forEach(x => d[x] === null && delete d[x]);
     P.acts.push(d);
   });
@@ -2969,7 +3116,7 @@ function renderPasosStats() {
 // ════════════════════════════════════════
 function descAct(a) {
   if (a.tipo === 'fuerza') return 'fuerza ✓';
-  const t = a.tipo === 'bici' ? 'bici' + (a.zwift ? ` (${a.zwift})` : '') : a.tipo === 'correr' ? 'correr' : 'caminata';
+  const t = a.tipo === 'bici' ? 'bici' + (a.zwift ? ` (${a.zwift})` : '') : a.tipo === 'eliptica' ? 'elíptica' : a.caco ? 'CACO' : a.tipo === 'correr' ? 'correr' : 'caminata';
   return t + ` ${a.distancia ? fmtKm(a.distancia) + ' km' : 'sin km'} en ${a.duracion ? fmtDur(a.duracion) : '?'}` + (a.vatios ? ` · ${a.vatios} W` : '') + (a.fc_media ? ` · ${a.fc_media} ppm` : '');
 }
 // Semanal: los últimos 7 días completos, hasta ayer
@@ -3098,6 +3245,7 @@ async function iniciar() {
   }));
   try {
     await cargarTodo();
+    if (await migrarJalon()) await cargarTodo();
     renderPantalla('stats');
   } catch (e) {
     console.error(e);
