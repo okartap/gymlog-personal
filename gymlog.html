@@ -1940,22 +1940,21 @@ const DESC_OPC = [45, 60, 75, 90, 120], DESC_DEF = 90;
 const RUTINAS = [
   { id: 'supA', nombre: 'Superior A', dia: 1, items: [
     ['Vertical Traction (jalón)', 'maquina', 'reps', 3, 10, 90, 'Jalón en máquina · 10–12 reps · prepara las dominadas'],
-    ['Press de pecho en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Jalón al pecho', 'maquina', 'reps', 3, 10, 90, 'En polea · 10–12 reps'],
-    ['Remo sentado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Crunch abdominal en máquina', 'maquina', 'reps', 2, 12, 60, '12–15 reps · sin tirar del cuello'] ] },
+    ['Chest Press', 'maquina', 'reps', 3, 10, 90, 'Technogym · 10–12 reps'], ['Low Row', 'maquina', 'reps', 3, 10, 90, 'Remo bajo Technogym · 10–12 reps'],
+    ['Shoulder Press Iso-Lateral', 'maquina', 'reps', 2, 10, 60, 'Hammer Strength · 10–12 reps'], ['Total Abdominal', 'maquina', 'reps', 2, 12, 60, '12–15 reps · sin tirar del cuello'] ] },
   { id: 'infA', nombre: 'Inferior A', dia: 2, items: [
-    ['Prensa de piernas', 'maquina', 'reps', 3, 12, 90, 'Rodilla hasta 90°, sin bajar más'], ['Curl femoral sentado', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
-    ['Hip thrust', 'maquina', 'reps', 3, 10, 90, 'En máquina o puente de glúteo · 10–12 reps'], ['Prensa a una pierna', 'maquina', 'reps', 2, 10, 60, 'Ligera · por pierna · empieza por la izquierda'],
+    ['Prensa de piernas', 'maquina', 'reps', 3, 12, 90, 'Leg Press · rodilla hasta 90°, sin bajar más'], ['Curl femoral sentado', 'maquina', 'reps', 3, 10, 90, 'Leg Curl · 10–12 reps'],
+    ['Hip thrust', 'maquina', 'reps', 3, 10, 90, 'En máquina · 10–12 reps'], ['Prensa a una pierna', 'maquina', 'reps', 2, 10, 60, 'Leg Press ligera · por pierna · empieza por la izquierda'],
     ['Abductor en máquina', 'maquina', 'reps', 2, 15, 60, ''], ['Plancha lateral', 'corporal', 'seg', 2, 20, 45, 'Por lado · 20–30 s'] ] },
   { id: 'supB', nombre: 'Superior B', dia: 4, items: [
     ['Vertical Traction (jalón)', 'maquina', 'reps', 3, 10, 90, 'Jalón en máquina · 10–12 reps · prepara las dominadas'],
-    ['Press inclinado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
-    ['Remo en máquina a una mano', 'maquina', 'reps', 3, 10, 75, 'Por brazo · empieza por la izquierda'],
-    ['Contractor inverso', 'maquina', 'reps', 2, 12, 60, 'Pec deck al revés, de cara a la máquina · 12–15 reps'],
-    ['Rotación de tronco en máquina', 'maquina', 'reps', 2, 10, 60, 'Por lado · lento y controlado (vale en polea)'] ] },
+    ['Bench Press Iso-Lateral', 'maquina', 'reps', 3, 10, 90, 'Hammer Strength · 10–12 reps'],
+    ['Remo a una mano en polea', 'maquina', 'reps', 3, 10, 75, 'Por brazo · empieza por la izquierda'],
+    ['Upper Back', 'maquina', 'reps', 2, 12, 60, 'Technogym · 12–15 reps'], ['Arm Curl', 'maquina', 'reps', 2, 12, 60, 'Bíceps'], ['Arm Extension', 'maquina', 'reps', 2, 12, 60, 'Tríceps'] ] },
   { id: 'infB', nombre: 'Inferior B', dia: 6, items: [
-    ['Prensa con pies altos', 'maquina', 'reps', 3, 12, 90, 'Más glúteo, menos rodilla · hasta 90°'], ['Curl femoral tumbado', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
-    ['Extensión de cadera en banco 45°', 'corporal', 'reps', 3, 12, 75, ''], ['Aductor en máquina', 'maquina', 'reps', 2, 15, 60, ''],
-    ['Patada de glúteo en polea', 'maquina', 'reps', 2, 12, 60, 'Por pierna · empieza por la izquierda · rodilla sin bloquear'], ['Plancha frontal', 'corporal', 'seg', 3, 30, 45, ''] ] }
+    ['Prensa con pies altos', 'maquina', 'reps', 3, 12, 90, 'Leg Press · más glúteo, menos rodilla · hasta 90°'], ['Curl femoral tumbado', 'maquina', 'reps', 3, 10, 90, 'Prone Leg Curl · 10–12 reps'],
+    ['Patada de glúteo en polea', 'maquina', 'reps', 2, 12, 60, 'Por pierna · empieza por la izquierda · rodilla sin bloquear'], ['Aductor en máquina', 'maquina', 'reps', 2, 15, 60, ''],
+    ['Total Abdominal', 'maquina', 'reps', 2, 12, 60, '12–15 reps'], ['Plancha frontal', 'corporal', 'seg', 3, 30, 45, ''] ] }
 ];
 const DIAS_SEM = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 const EJ_SUGERIDOS = [['Prensa de piernas', 'maquina', 'reps'], ['Remo en máquina', 'maquina', 'reps'], ['Jalón al pecho', 'maquina', 'reps'], ['Press de pecho', 'maquina', 'reps'],
@@ -1987,6 +1986,9 @@ function renderFuerza() {
 
 // ── Fotos de los ejercicios (free-exercise-db, dominio público; copiadas en img/ej) ──
 const EJ_IMG = [
+  [/chest press|bench press/, 'leverage_chest_press'], [/low row/, 'seated_cable_rows'], [/shoulder press/, 'leverage_shoulder_press'], [/total abdominal/, 'ab_crunch_machine'],
+  [/upper back/, 'leverage_high_row'], [/remo a una mano en polea/, 'seated_one-arm_cable_pulley_rows'], [/arm curl/, 'machine_bicep_curl'], [/arm extension/, 'machine_triceps_extension'],
+  [/prone leg curl/, 'lying_leg_curls'], [/leg curl/, 'seated_leg_curl'], [/leg press/, 'leg_press'], [/adductor/, 'thigh_adductor'],
   [/dominadas? asistidas?/, 'band_assisted_pull-up'], [/vertical traction/, 'wide-grip_lat_pulldown'], [/escapular/, 'scapular_pull-up'], [/dominadas?/, 'pullups'],
   [/press (de )?pecho/, 'leverage_chest_press'], [/press inclinado/, 'leverage_incline_chest_press'], [/press (de )?hombro/, 'leverage_shoulder_press'],
   [/agarre neutro|jal[oó]n.*(estrecho|neutro)/, 'v-bar_pulldown'], [/jal[oó]n/, 'wide-grip_lat_pulldown'], [/remo.*m[aá]quina.*una mano|remo.*una mano.*m[aá]quina/, 'leverage_iso_row'], [/remo a una mano|remo.*mancuerna/, 'one-arm_dumbbell_row'], [/remo/, 'seated_cable_rows'],
