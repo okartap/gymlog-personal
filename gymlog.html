@@ -1887,24 +1887,22 @@ const DESC_OPC = [45, 60, 75, 90, 120], DESC_DEF = 90;
 const RUTINAS = [
   { id: 'supA', nombre: 'Superior A', dia: 1, items: [
     ['Dominadas asistidas en máquina', 'maquina', 'reps', 3, 6, 90, 'Kg = ayuda de la máquina · bájala cuando hagas 3×8'],
-    ['Press de pecho en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Jalón al pecho', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
-    ['Remo sentado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Press de hombro en máquina', 'maquina', 'reps', 2, 10, 60, '10–12 reps'],
-    ['Face pull en polea', 'maquina', 'reps', 2, 12, 60, '12–15 reps'], ['Pallof press', 'maquina', 'reps', 3, 10, 45, 'Por lado · antirrotación'] ] },
+    ['Press de pecho en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Jalón al pecho', 'maquina', 'reps', 3, 10, 90, 'En polea · 10–12 reps'],
+    ['Remo sentado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Crunch abdominal en máquina', 'maquina', 'reps', 2, 12, 60, '12–15 reps · sin tirar del cuello'] ] },
   { id: 'infA', nombre: 'Inferior A', dia: 2, items: [
     ['Prensa de piernas', 'maquina', 'reps', 3, 12, 90, 'Rodilla hasta 90°, sin bajar más'], ['Curl femoral sentado', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
     ['Hip thrust', 'maquina', 'reps', 3, 10, 90, 'En máquina o puente de glúteo · 10–12 reps'], ['Prensa a una pierna', 'maquina', 'reps', 2, 10, 60, 'Ligera · por pierna · empieza por la izquierda'],
     ['Abductor en máquina', 'maquina', 'reps', 2, 15, 60, ''], ['Plancha lateral', 'corporal', 'seg', 2, 20, 45, 'Por lado · 20–30 s'] ] },
   { id: 'supB', nombre: 'Superior B', dia: 4, items: [
-    ['Retracción escapular colgado', 'corporal', 'reps', 3, 8, 60, 'Colgado de la barra: sube y baja solo los hombros'],
-    ['Dominadas negativas', 'corporal', 'reps', 3, 3, 90, 'Bajar en 5 s · sube pisando un banco, sin saltar', 2],
-    ['Remo a una mano con mancuerna', 'libre', 'reps', 3, 10, 75, 'Por brazo · empieza por la izquierda'], ['Press inclinado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
-    ['Jalón agarre neutro', 'maquina', 'reps', 3, 10, 90, '10–12 reps'], ['Elevaciones laterales con mancuerna', 'libre', 'reps', 2, 12, 60, '12–15 reps'],
-    ['Curl de bíceps en polea', 'maquina', 'reps', 2, 12, 60, ''], ['Tríceps en polea', 'maquina', 'reps', 2, 12, 60, ''],
-    ['Dead bug', 'corporal', 'reps', 2, 10, 45, 'Por lado'] ] },
+    ['Dominadas asistidas en máquina', 'maquina', 'reps', 3, 6, 90, 'Kg = ayuda de la máquina · bájala cuando hagas 3×8'],
+    ['Press inclinado en máquina', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
+    ['Remo en máquina a una mano', 'maquina', 'reps', 3, 10, 75, 'Por brazo · empieza por la izquierda'],
+    ['Contractor inverso', 'maquina', 'reps', 2, 12, 60, 'Pec deck al revés, de cara a la máquina · 12–15 reps'],
+    ['Rotación de tronco en máquina', 'maquina', 'reps', 2, 10, 60, 'Por lado · lento y controlado (vale en polea)'] ] },
   { id: 'infB', nombre: 'Inferior B', dia: 6, items: [
     ['Prensa con pies altos', 'maquina', 'reps', 3, 12, 90, 'Más glúteo, menos rodilla · hasta 90°'], ['Curl femoral tumbado', 'maquina', 'reps', 3, 10, 90, '10–12 reps'],
     ['Extensión de cadera en banco 45°', 'corporal', 'reps', 3, 12, 75, ''], ['Aductor en máquina', 'maquina', 'reps', 2, 15, 60, ''],
-    ['Paseo con mancuerna a una mano', 'libre', 'seg', 3, 30, 60, 'Por lado · andando, sin prisa'], ['Plancha frontal', 'corporal', 'seg', 3, 30, 45, ''] ] }
+    ['Patada de glúteo en polea', 'maquina', 'reps', 2, 12, 60, 'Por pierna · empieza por la izquierda · rodilla sin bloquear'], ['Plancha frontal', 'corporal', 'seg', 3, 30, 45, ''] ] }
 ];
 const DIAS_SEM = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
 const EJ_SUGERIDOS = [['Prensa de piernas', 'maquina', 'reps'], ['Remo en máquina', 'maquina', 'reps'], ['Jalón al pecho', 'maquina', 'reps'], ['Press de pecho', 'maquina', 'reps'],
@@ -1938,8 +1936,8 @@ function renderFuerza() {
 const EJ_IMG = [
   [/dominadas? asistidas?/, 'band_assisted_pull-up'], [/escapular/, 'scapular_pull-up'], [/dominadas?/, 'pullups'],
   [/press (de )?pecho/, 'leverage_chest_press'], [/press inclinado/, 'leverage_incline_chest_press'], [/press (de )?hombro/, 'leverage_shoulder_press'],
-  [/agarre neutro|jal[oó]n.*(estrecho|neutro)/, 'v-bar_pulldown'], [/jal[oó]n/, 'wide-grip_lat_pulldown'], [/remo a una mano|remo.*mancuerna/, 'one-arm_dumbbell_row'], [/remo/, 'seated_cable_rows'],
-  [/face pull/, 'face_pull'], [/pallof/, 'pallof_press'], [/prensa/, 'leg_press'], [/curl femoral tumbado|femoral tumbado/, 'lying_leg_curls'], [/curl femoral/, 'seated_leg_curl'],
+  [/agarre neutro|jal[oó]n.*(estrecho|neutro)/, 'v-bar_pulldown'], [/jal[oó]n/, 'wide-grip_lat_pulldown'], [/remo.*m[aá]quina.*una mano|remo.*una mano.*m[aá]quina/, 'leverage_iso_row'], [/remo a una mano|remo.*mancuerna/, 'one-arm_dumbbell_row'], [/remo/, 'seated_cable_rows'],
+  [/crunch/, 'ab_crunch_machine'], [/contractor inverso|pec deck/, 'reverse_machine_flyes'], [/patada de gl[uú]teo/, 'one-legged_cable_kickback'], [/face pull/, 'face_pull'], [/pallof/, 'pallof_press'], [/prensa/, 'leg_press'], [/curl femoral tumbado|femoral tumbado/, 'lying_leg_curls'], [/curl femoral/, 'seated_leg_curl'],
   [/hip thrust|puente de gl[uú]teo/, 'barbell_hip_thrust'], [/abductor/, 'thigh_abductor'], [/aductor/, 'thigh_adductor'], [/plancha lateral/, 'side_bridge'], [/plancha/, 'plank'],
   [/elevaciones laterales/, 'side_lateral_raise'], [/curl (de )?b[ií]ceps/, 'standing_biceps_cable_curl'], [/tr[ií]ceps/, 'triceps_pushdown'], [/dead bug/, 'dead_bug'],
   [/extensi[oó]n de cadera|hiperextensi/, 'hyperextensions_back_extensions'], [/paseo|granjero/, 'farmers_walk'], [/goblet/, 'goblet_squat'], [/flexiones/, 'pushups'], [/peso muerto/, 'stiff-legged_dumbbell_deadlift']
