@@ -1805,7 +1805,7 @@ function dvRellenar(pre, F) {
   const n = S.dvCardioN?.[pre];
   if (n && $(pre + '-dur' + n)) {
     montarDurSel(pre + '-dur' + n, null);
-    [pre + '-rod' + n, pre + '-pie' + n].forEach(id => { $(id).value = ''; marcarVacio($(id)); $(id).addEventListener('change', () => marcarVacio($(id))); });
+    [pre + '-rod' + n, pre + '-pie' + n].forEach(id => { $(id).value = '0'; marcarVacio($(id)); $(id).addEventListener('change', () => marcarVacio($(id))); });
     S.dvTipo = S.dvTipo || {}; dvTipo(pre, n, S.dvTipo[pre] || 'caminar');
   }
 }
@@ -1892,7 +1892,7 @@ async function dvGuardar(pre) {
   if (n && $(pre + '-dur' + n)) {
     const dur = leerDurSel(pre + '-dur' + n), km = leer(pre + '-km' + n, 0, 300), kcal = leer(pre + '-kcal' + n, 0, 10000), fc = leer(pre + '-fc' + n, 30, 230);
     const rod = $(pre + '-rod' + n).value, pie = $(pre + '-pie' + n).value;
-    const algo = dur > 0 || km != null || kcal != null || fc != null || rod !== '' || pie !== '';
+    const algo = dur > 0 || km != null || kcal != null || fc != null || (rod !== '' && rod !== '0') || (pie !== '' && pie !== '0');
     if (algo) {
       if (!(dur > 0)) return showToast('Añade la duración del cardio', '⚠️');
       if ([km, kcal, fc].some(Number.isNaN)) return showToast('Revisa km, kcal o FC', '⚠️');
@@ -2145,7 +2145,7 @@ function pintarFzCardio() {
   $('fz-cardio').innerHTML = h;
   if (S.fzCardioAbierto && $('fc-dur1')) {
     montarDurSel('fc-dur1', 30);
-    ['fc-rod1', 'fc-pie1'].forEach(id => { $(id).value = ''; marcarVacio($(id)); $(id).addEventListener('change', () => marcarVacio($(id))); });
+    ['fc-rod1', 'fc-pie1'].forEach(id => { $(id).value = '0'; marcarVacio($(id)); $(id).addEventListener('change', () => marcarVacio($(id))); });
     S.dvTipo = S.dvTipo || {}; dvTipo('fc', 1, S.dvTipo.fc || 'caminar');
   }
 }
