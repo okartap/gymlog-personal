@@ -449,6 +449,14 @@ body::before { content:''; position:fixed; top:0; left:0; right:0; height:env(sa
 .fz-t.lado-i:not(:nth-child(3)) { margin-top:8px; }
 .fz-lados { text-align:center; font-size:12px; color:var(--txt2); margin:4px 0 2px; }
 .fz-difl { color:#f3b27e; }
+.ct-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.ct-hd b { font-size:14px; font-weight:600; }
+.ct-fila { display:flex; align-items:center; gap:6px; margin-top:6px; }
+.ct-nom { flex:1; font-size:13px; text-align:left; }
+.ct-nom b { font-size:16px; }
+.ct-obj { background:none; border:none; color:var(--txt3); font:inherit; font-size:12px; padding:0 2px; cursor:pointer; text-decoration:underline dotted; }
+.ct-b { background:var(--bg2); border:1px solid var(--border); color:var(--txt); border-radius:8px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; min-width:42px; }
+.ct-card .prog-bar { margin-top:5px; }
 .fz-top-btns { display:flex; gap:8px; justify-content:center; }
 .fz-term { width:auto !important; padding:7px 16px !important; border-radius:18px !important; }
 .fz-st { display:grid; grid-template-columns:repeat(3,1fr); margin-top:6px; text-align:center; }
@@ -543,6 +551,7 @@ body.rl-on { overflow:hidden; }
         <button class="hoy-link" style="display:block; margin:8px auto 0;" onclick="abrirPasosLote()">📝 Meter varios días de golpe (pasos, kcal, cerveza) ›</button>
       </div>
       <div id="d-cards"></div>
+      <div id="d-cont"></div>
       <div style="padding:0 12px 8px;"><button class="btn btn-primary" id="d-guardar" onclick="dvGuardar('d')">Guardar día</button></div>
     </div>
 
@@ -687,6 +696,17 @@ body.rl-on { overflow:hidden; }
       </div>
       <div class="chart-wrap"><canvas id="pasos-chart"></canvas></div>
       <div style="margin-top:8px; font-size:11px; color:var(--txt3);">Barra llena = 10.000 pasos o más. La línea discontinua marca el objetivo.</div>
+    </div>
+
+    <div class="sec-label">💪 Flexiones y sentadillas</div>
+    <div class="card" style="padding:16px;">
+      <div class="seg">
+        <button id="cr-30" onclick="contRango(30)">30 días</button>
+        <button id="cr-90" onclick="contRango(90)">90 días</button>
+        <button id="cr-0" onclick="contRango(0)">Todo</button>
+      </div>
+      <div class="chart-wrap"><canvas id="cont-chart"></canvas></div>
+      <div class="sb-mini" id="cont-res" style="grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:10px;"></div>
     </div>
 
     <div class="sec-label">📆 Calendario de hábito</div>
@@ -1259,10 +1279,10 @@ const S = { tipo: 'caminar', data: null, charts: {}, objKm: 75, objPeso: null, c
 async function cargarTodo() {
   S.errLectura = null;
   const g = (col, ord) => window._fb.getAll(col, ord).catch(e => { console.warn('No se pudo leer', col, e); S.errLectura = S.errLectura || (e?.code || e?.message || 'error'); return []; });
-  const [actNuevas, cardiosViejos, pesos, comp, pasosDia, checkins, cfg, cervDia, kcalDia, ejercicios, fzSesiones] = await Promise.all([
+  const [actNuevas, cardiosViejos, pesos, comp, pasosDia, checkins, cfg, cervDia, kcalDia, ejercicios, fzSesiones, contDia] = await Promise.all([
     g('actividades', '_ts'), g('cardios', '_ts'), g('pesos', '_ts'), g('composicion', '_ts'),
     g('pasos_dia', '_ts'), g('checkins', '_ts'), g('config', null), g('cerveza_dia', null), g('kcal_dia', null),
-    g('ejercicios', '_ts'), g('fuerza_sesiones', null)
+    g('ejercicios', '_ts'), g('fuerza_sesiones', null), g('ejercicio_dia', null)
   ]);
 
   // Actividades: las nuevas + el cardio antiguo (se conserva el historial)
@@ -1286,6 +1306,10 @@ async function cargarTodo() {
   S.objPeso = cfgFecha ? (cfgPeso?.valor ?? OBJ_PESO_DEF) : OBJ_PESO_DEF;
   S.objFecha = cfgFecha?.valor || OBJ_FECHA_DEF;
   S.objKm = cfgKm?.valor ?? 75;
+  const cfgCont = cfg.find(c => c.id === 'contador_obj');
+  S.objCont = { flex: cfgCont?.flex ?? CONT_OBJ_DEF.flex, sent: cfgCont?.sent ?? CONT_OBJ_DEF.sent };
+  const cont = {};
+  contDia.forEach(x => { if (x.fecha) cont[x.fecha] = { flex: x.flex || 0, sent: x.sent || 0 }; });
 
   const kcal = {};
   kcalDia.forEach(k => { if (k.fecha) kcal[k.fecha] = { g: k.gastadas ?? null, c: k.consumidas ?? null }; });
@@ -1293,7 +1317,7 @@ async function cargarTodo() {
   const fzSes = {};
   fzSesiones.forEach(x => { if (x.fecha && Array.isArray(x.ejercicios)) fzSes[x.fecha] = x; });
   S.data = { acts, pasos, pesos: pesosOrd, comp: compOrd, kcal, cerv: new Set(cervDia.filter(c => c.fecha && c.cerveza !== false).map(c => c.fecha)),
-    ejercicios: ejercicios.filter(e => e.nombre).sort((a, b) => (a._ts || 0) - (b._ts || 0)), fzSes };
+    ejercicios: ejercicios.filter(e => e.nombre).sort((a, b) => (a._ts || 0) - (b._ts || 0)), fzSes, cont };
 }
 
 // Una sola vez: «Dominadas asistidas en máquina» era en realidad la Vertical Traction (jalón) → nombre nuevo y kg normales (más = mejor)
@@ -1880,6 +1904,7 @@ function pintarDatosDia() {
   $('d-nota').textContent = `Cuerpo y entrenos: ${fmtFecha(F.cuerpo)} · Pasos, kcal y cerveza: ${fmtFecha(F.dia)}`;
   $('d-cards').innerHTML = tarjetaCuerpo('d', F.cuerpo, true) + tarjetaDia('d', F.dia, true) + tarjetasCardio('d', F.ent, true) + tarjetaFuerza('d', F.ent, true);
   dvRellenar('d', F);
+  pintarContador();
 }
 function dvMoverDia(n) { if (S.kp) cerrarTeclado(); S.dvDia = addDias(S.dvDia || hoyStr(), n); if (S.dvDia > hoyStr()) S.dvDia = hoyStr(); pintarDatosDia(); }
 
@@ -3003,6 +3028,7 @@ function renderStats() {
   renderHeatmap();
   renderCalendario();
   renderPasosStats();
+  renderContStats();
   const hoy = hoyStr();
 
   // Racha
@@ -3267,6 +3293,78 @@ function pasosRango(n) {
   S.pasosRango = n;
   renderPasosStats();
 }
+// ── Contador diario de flexiones y sentadillas (a la silla) ──
+const CONT_OBJ_DEF = { flex: 100, sent: 40 };
+const CONT_TXT = { flex: 'Flexiones', sent: 'Sentadillas a la silla' };
+function contDe(f) { return S.data.cont?.[f] || { flex: 0, sent: 0 }; }
+function contCumple(f) { const c = contDe(f); return c.flex >= S.objCont.flex && c.sent >= S.objCont.sent; }
+function contRacha() { // días seguidos cumpliendo los dos objetivos (hoy cuenta si ya está cumplido)
+  let f = hoyStr(), n = 0;
+  if (!contCumple(f)) f = addDias(f, -1);
+  while (contCumple(f)) { n++; f = addDias(f, -1); }
+  return n;
+}
+function pintarContador() {
+  if (!$('d-cont')) return;
+  const f = S.dvDia || hoyStr(), c = contDe(f), o = S.objCont, r = contRacha();
+  const fila = k => { const v = c[k], ob = o[k], ok = v >= ob, pct = ob ? Math.min(100, v / ob * 100) : 0;
+    return `<div class="ct-fila"><span class="ct-nom">${CONT_TXT[k]} <b>${v}</b><button class="ct-obj" onclick="contObjetivo('${k}')" title="Cambiar objetivo">/${ob}</button>${ok ? ' ✅' : ''}</span>
+      <button class="ct-b" onclick="contSumar('${k}', -5)">−5</button><button class="ct-b" onclick="contSumar('${k}', 5)">+5</button><button class="ct-b" onclick="contSumar('${k}', 10)">+10</button></div>
+      <div class="prog-bar"><div class="prog-fill${ok ? ' green' : ''}" style="width:${pct}%${ok ? '; background:var(--sc)' : ''}"></div></div>`; };
+  $('d-cont').innerHTML = `<div class="card ct-card"><div class="ct-hd"><b>💪 ${f === hoyStr() ? 'Hoy' : fmtFecha(f)}</b><span class="hoy-tiny">${r ? `racha ${r} día${r > 1 ? 's' : ''} ✓` : 'sin racha aún'}</span></div>${fila('flex')}${fila('sent')}<div class="hoy-tiny" style="text-align:center; margin-top:6px;">Se guarda solo al tocar · no hace falta «Guardar día»</div></div>`;
+}
+S.contTm = S.contTm || {};
+function contSumar(k, n) {
+  const f = S.dvDia || hoyStr();
+  S.data.cont = S.data.cont || {};
+  const c = { ...contDe(f) };
+  c[k] = Math.max(0, (c[k] || 0) + n);
+  S.data.cont[f] = c;
+  pintarContador();
+  clearTimeout(S.contTm[f]); // se guarda medio segundo después del último toque (varios toques seguidos = una escritura)
+  S.contTm[f] = setTimeout(async () => {
+    const v = S.data.cont[f];
+    try { await conTiempo(v.flex || v.sent ? window._fb.save('ejercicio_dia', f, { fecha: f, flex: v.flex, sent: v.sent }) : window._fb.del('ejercicio_dia', f)); }
+    catch (e) { errorFb(e, 'guardar'); }
+  }, 500);
+}
+async function contObjetivo(k) {
+  const v = prompt(`Objetivo diario de ${CONT_TXT[k].toLowerCase()}`, S.objCont[k]);
+  if (v == null) return;
+  const n = parseInt(v, 10);
+  if (!(n > 0 && n <= 1000)) return showToast('Objetivo no válido', '⚠️');
+  S.objCont[k] = n; pintarContador();
+  try { await conTiempo(window._fb.save('config', 'contador_obj', { flex: S.objCont.flex, sent: S.objCont.sent })); showToast(`Objetivo: ${n} ${CONT_TXT[k].toLowerCase()}`, '🎯'); }
+  catch (e) { errorFb(e, 'guardar'); }
+}
+function contRango(n) { S.contRango = n; renderContStats(); }
+function renderContStats() {
+  if (!$('cont-chart')) return;
+  const n = S.contRango === undefined ? 30 : S.contRango, hoy = hoyStr();
+  [30, 90, 0].forEach(k => $('cr-' + k).classList.toggle('on', k === n));
+  const fechas = Object.keys(S.data.cont || {}).filter(f => f <= hoy).sort();
+  const desde = n ? addDias(hoy, -(n - 1)) : (fechas[0] || hoy);
+  const dias = []; for (let f = desde; f <= hoy; f = addDias(f, 1)) dias.push(f);
+  const o = S.objCont, F = dias.map(f => contDe(f).flex), Sn = dias.map(f => contDe(f).sent);
+  const verde = cv('--sc'), azul = cv('--ink'), nar = '#f0b27a';
+  if (S.charts.cont) S.charts.cont.destroy();
+  S.charts.cont = new Chart($('cont-chart').getContext('2d'), {
+    type: 'line',
+    data: { labels: dias.map(f => { const d = parseISO(f); return `${d.getDate()}/${d.getMonth() + 1}`; }), datasets: [
+      { label: 'Flexiones', data: F, borderColor: azul, pointBackgroundColor: F.map(v => v >= o.flex ? verde : azul), pointBorderColor: F.map(v => v >= o.flex ? verde : azul), borderWidth: 2, pointRadius: dias.length > 60 ? 1.5 : 3, tension: 0.25 },
+      { label: 'Sentadillas', data: Sn, borderColor: nar, pointBackgroundColor: Sn.map(v => v >= o.sent ? verde : nar), pointBorderColor: Sn.map(v => v >= o.sent ? verde : nar), borderWidth: 2, pointRadius: dias.length > 60 ? 1.5 : 3, tension: 0.25 },
+      { label: 'obj1', data: dias.map(() => o.flex), borderColor: azul, borderDash: [5, 4], borderWidth: 1, pointRadius: 0 },
+      { label: 'obj2', data: dias.map(() => o.sent), borderColor: nar, borderDash: [5, 4], borderWidth: 1, pointRadius: 0 }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { color: cv('--txt2'), boxWidth: 10, font: { size: 11 }, filter: i => i.datasetIndex < 2 } } },
+      scales: { x: { ...ejes, ticks: { ...ejes.ticks, maxTicksLimit: 7, autoSkip: true } }, y: { ...ejes, beginAtZero: true, suggestedMax: Math.max(o.flex, o.sent) * 1.1 } } }
+  });
+  const conDatos = dias.filter(f => contDe(f).flex || contDe(f).sent);
+  const media = conDatos.length ? Math.round(conDatos.reduce((a, f) => a + contDe(f).flex, 0) / conDatos.length) : null;
+  $('cont-res').innerHTML = `<div><b>${media ?? '—'}</b><span>media flexiones</span></div>
+    <div><b>${dias.filter(f => contDe(f).flex >= o.flex).length} / ${dias.length}</b><span>días con ${o.flex}</span></div>
+    <div><b>${dias.filter(f => contDe(f).sent >= o.sent).length} / ${dias.length}</b><span>días con ${o.sent} sent.</span></div>`;
+}
 function renderPasosStats() {
   const n = S.pasosRango === undefined ? 0 : S.pasosRango, hoy = hoyStr();
   [30, 90, 0].forEach(k => $('pr-' + k).classList.toggle('on', k === n));
@@ -3349,6 +3447,7 @@ function generarResumen() {
     const e = estadoDia(f), acts = S.data.acts.filter(a => a.fecha === f), pz = S.data.pesos.find(x => x.fecha === f);
     const partes = [`pasos ${e.pasos != null ? fmtN(e.pasos) : '—'}`, `kcal gastadas ${e.g != null ? fmtN(e.g) : '—'} / consumidas ${e.c != null ? fmtN(e.c) : '—'}` + (txtBalance(e.g, e.c) ? ` (${txtBalance(e.g, e.c).toLowerCase()})` : '')];
     if (f >= DESDE_CERVEZA) partes.push('cerveza ' + (e.cerv ? 'sí' : 'no'));
+    { const ct = contDe(f); if (ct.flex || ct.sent) partes.push(`flexiones ${ct.flex} · sentadillas ${ct.sent}`); }
     partes.push(acts.length ? acts.map(descAct).join(' + ') : 'sin entreno');
     const dol = acts.filter(a => num(a.dolor_rodilla) || num(a.dolor_pie));
     if (dol.length) partes.push('dolor ' + dol.map(a => `rodilla ${a.dolor_rodilla ?? 0} · pie ${a.dolor_pie ?? 0}`).join(' / '));
