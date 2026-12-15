@@ -457,6 +457,25 @@ body::before { content:''; position:fixed; top:0; left:0; right:0; height:env(sa
 .fz-t.lado-i:not(:nth-child(3)) { margin-top:8px; }
 .fz-lados { text-align:center; font-size:12px; color:var(--txt2); margin:4px 0 2px; }
 .fz-difl { color:#f3b27e; }
+.kmb-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:center; }
+.kmb-nav b { font-size:15px; }
+.kmb-num { text-align:center; margin-top:8px; }
+.kmb-num span { font-family:'Syne',sans-serif; font-size:34px; font-weight:700; }
+.kmb-num small { font-size:14px; color:var(--txt2); margin-left:4px; }
+.kmb-dif { text-align:center; font-size:14px; font-weight:600; margin:2px 0 8px; }
+.kmb-dias { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; margin-top:12px; height:86px; }
+.kmb-dias div { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+.kmb-dias i { display:block; width:70%; border-radius:3px; background:var(--ink); }
+.kmb-dias small { font-size:10px; color:var(--txt3); margin-top:3px; }
+.kmb-v { font-size:9px; color:var(--txt2); margin-bottom:2px; min-height:11px; }
+.kmc-fila { display:flex; align-items:center; gap:8px; padding:5px 4px; border-radius:8px; cursor:pointer; }
+.kmc-fila.sel { background:var(--bg2); }
+.kmc-l { width:42px; font-size:12px; color:var(--txt2); text-align:left; }
+.kmc-bar { flex:1; height:9px; background:var(--bg3); border-radius:5px; position:relative; }
+.kmc-bar i { display:block; height:9px; border-radius:5px; }
+.kmc-bar b { position:absolute; top:-4px; width:2px; height:17px; background:var(--txt); border-radius:1px; }
+.kmc-v { width:78px; text-align:right; font-size:13px; font-weight:600; }
+.kmc-v small { font-size:11px; font-weight:400; }
 .ct-fecha { flex:1; text-align:center; font-weight:600; font-size:15px; }
 .ct-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
 .ct-hd b { font-size:14px; font-weight:600; }
@@ -706,6 +725,20 @@ body.rl-on { overflow:hidden; }
       <div style="margin-top:8px; font-size:11px; color:var(--txt3);">Barra llena = 10.000 pasos o más. La línea discontinua marca el objetivo.</div>
     </div>
 
+    <div class="sec-label">🚶 Caminata por semana</div>
+    <div class="card km-b" id="km-b"></div>
+    <div class="card" id="km-c-card">
+      <div id="km-c"></div>
+      <button class="hoy-link" id="km-a-btn" style="display:block; margin:8px auto 0;" onclick="S.kmGraf = !S.kmGraf; renderKmSemana()">📊 Ver gráfica</button>
+      <div id="km-a" style="display:none;">
+        <div class="seg" style="margin-top:10px;">
+          <button id="kr-8" onclick="kmRango(8)">8 sem</button><button id="kr-16" onclick="kmRango(16)">16 sem</button><button id="kr-26" onclick="kmRango(26)">26 sem</button>
+        </div>
+        <div class="chart-wrap"><canvas id="km-chart"></canvas></div>
+        <div class="hoy-tiny" style="text-align:center;">Toca una barra para ver esa semana arriba</div>
+      </div>
+    </div>
+
     <div class="sec-label">📆 Calendario de hábito</div>
     <div class="card cal-card">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
@@ -738,22 +771,6 @@ body.rl-on { overflow:hidden; }
       <div class="sb-mini" id="pasos-tiles"></div>
     </div>
 
-    <div class="sec-label">🚶 Caminata esta semana</div>
-    <div class="card sem-card">
-      <div class="sem-km"><span id="sem-km">0</span><small>km de <span id="sem-obj">75</span></small></div>
-      <div class="prog-bar"><div class="prog-fill" id="sem-km-bar" style="width:0%"></div></div>
-      <div class="sem-sub" id="sem-km-sub"></div>
-    </div>
-
-    <div class="sec-label">🚶 Km caminados por semana</div>
-    <div class="card">
-      <div class="chart-wrap"><canvas id="km-chart"></canvas></div>
-      <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
-        <label style="font-size:12px; color:var(--txt2); white-space:nowrap;">Objetivo km/semana</label>
-        <input type="text" readonly inputmode="none" class="inp kp-in" onclick="activarCampo(this.id)" id="obj-km" style="padding:8px 12px;">
-        <button class="btn btn-ghost btn-sm" onclick="guardarObjetivoKm()">Guardar</button>
-      </div>
-    </div>
 
 
 
@@ -1165,7 +1182,7 @@ const KP_GRUPOS = [
   { ids: ['rg-pasos', 'rg-kg', 'rg-kc', 'rg-peso'] },
   { ids: ['pl-input', 'pl-kg', 'pl-kc'], fin: () => pasosLoteIr(-1) }, // último dato del día → día anterior
   { ids: ['ed-distancia', 'ed-calorias', 'ed-fc', 'ed-vatios'] },
-  { ids: ['peso-objetivo'] }, { ids: ['obj-km'] }
+  { ids: ['peso-objetivo'] }
 ];
 // Casillas con decimales (cuántos admite); el resto, números enteros
 const KP_DEC = { 'rg-peso': 1, 'peso-objetivo': 1, 'ed-distancia': 2 };
@@ -1333,7 +1350,9 @@ async function cargarTodo() {
   // El objetivo con fecha sustituye al antiguo objetivo sin fecha (80 kg, ya cumplido): hasta que guardes uno nuevo, vale 70 kg para el 1/6/2027
   S.objPeso = cfgFecha ? (cfgPeso?.valor ?? OBJ_PESO_DEF) : OBJ_PESO_DEF;
   S.objFecha = cfgFecha?.valor || OBJ_FECHA_DEF;
-  S.objKm = cfgKm?.valor ?? 75;
+  const cfgKmH = cfg.find(c => c.id === 'objetivo_km_hist');
+  S.objKmHist = Array.isArray(cfgKmH?.cambios) && cfgKmH.cambios.length ? [...cfgKmH.cambios].sort((a, b) => a.desde.localeCompare(b.desde)) : null;
+  S.objKm = S.objKmHist ? objKmDe(lunesDe(hoyStr())) : (cfgKm?.valor ?? 75);
   const cfgCont = cfg.find(c => c.id === 'contador_obj');
   S.objCont = { flex: cfgCont?.flex ?? CONT_OBJ_DEF.flex, sent: cfgCont?.sent ?? CONT_OBJ_DEF.sent };
   const cont = {};
@@ -1376,7 +1395,7 @@ async function migrarDescansos() {
 }
 async function refrescar() {
   await cargarTodo();
-  if ((await migrarJalon()) | (await migrarDescansos())) await cargarTodo();
+  if ((await migrarJalon()) | (await migrarDescansos()) | (await migrarObjKm())) await cargarTodo();
   renderPantalla(S.pantalla);
 }
 
@@ -1591,13 +1610,7 @@ function renderInicio() {
 
   const lunes = lunesDe(hoy);
   const st = statsRango(lunes, addDias(lunes, 6));
-  $('sem-obj').textContent = S.objKm;
-  $('sem-km').textContent = fmtKm(st.kmCam);
-  const pct = S.objKm ? Math.min(100, st.kmCam / S.objKm * 100) : 0;
-  $('sem-km-bar').style.width = pct + '%';
-  $('sem-km-bar').className = 'prog-fill' + (pct >= 100 ? ' green' : '');
-  const restantes = Math.max(0, S.objKm - st.kmCam);
-  $('sem-km-sub').textContent = restantes > 0 ? `Faltan ${fmtKm(restantes)} km para el objetivo semanal` : 'Objetivo semanal cumplido 🎉';
+  renderKmSemana();
   $('sem-dias').textContent = st.diasActivos;
   $('sem-ses').textContent = st.sesiones;
   $('sem-min').textContent = fmtDur(st.minTot);
@@ -1622,7 +1635,7 @@ function renderAjustes() {
   const fila = (txt, val, accion) => `<div class="row-item" style="flex-direction:row; justify-content:space-between;"><span>${txt}</span><span style="color:var(--txt2)">${val}${accion ? ` <button class="hoy-link" onclick="${accion}">Editar</button>` : ''}</span></div>`;
   $('aj-objetivos').innerHTML = [
     fila('Peso objetivo', `${fmtKg(S.objPeso)} kg · ${fmtFechaAnio(S.objFecha)}`, "abrirObjetivo()"),
-    fila('Km caminados / semana', fmtN(S.objKm), "irA('stats','obj-km')"),
+    fila('Km caminados / semana', fmtN(S.objKm), "kmObjetivoEditar()"),
     fila('Fuerza / semana', OBJ_FUERZA, '')
   ].join('');
 }
@@ -3077,17 +3090,6 @@ function renderStats() {
     + barra('Bici', act.kmBici, ant.kmBici, fmtKm, ' km')
     + barra('Pasos/día', act.pasosMedia, ant.pasosMedia || 0, fmtP);
 
-  // Km por semana (últimas 8)
-  const semanas = Array.from({ length: 8 }, (_, i) => addDias(lunes, -7 * (7 - i)));
-  const kms = semanas.map(l => r1(statsRango(l, addDias(l, 6)).kmCam));
-  if (S.charts.km) S.charts.km.destroy();
-  S.charts.km = new Chart($('km-chart').getContext('2d'), {
-    type: 'bar',
-    data: { labels: semanas.map(s => s.slice(5)), datasets: [
-      { data: kms, backgroundColor: cv('--e1'), borderColor: cv('--ink'), borderWidth: 1, borderRadius: 6 } ] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: ejes, y: { ...ejes, beginAtZero: true } } }
-  });
-  if (S.kp !== 'obj-km') setCampo('obj-km', S.objKm);
 
 }
 
@@ -3270,12 +3272,6 @@ async function confirmarImport() {
   $('imp-confirmar').disabled = false;
 }
 
-async function guardarObjetivoKm() {
-  const v = numCampo('obj-km');
-  if (!v || v <= 0) return;
-  try { await window._fb.save('config', 'objetivo_km_semana', { valor: v }); showToast(`Objetivo: ${v} km/semana`, '🎯'); await refrescar(); }
-  catch (e) { errorFb(e, 'guardar'); }
-}
 
 // Calendario
 function calendarioMes(d) {
@@ -3320,6 +3316,79 @@ function pasosRango(n) {
   S.pasosRango = n;
   renderPasosStats();
 }
+// ── Caminata por semana: tarjeta con flechas (B), lista de 8 semanas (C) y gráfica (A) ──
+// Cada semana guarda su objetivo: S.objKmHist = [{ desde: lunes, km }]; un cambio vale desde la semana en curso
+function objKmDe(lunes) {
+  const h = S.objKmHist; if (!h?.length) return S.objKm ?? 60;
+  let v = h[0].km; for (const c of h) if (c.desde <= lunes) v = c.km; return v;
+}
+async function migrarObjKm() { // una vez: todo el historial y la semana actual a 60 km
+  if (S.objKmHist) return false;
+  try { await conTiempo(Promise.all([window._fb.save('config', 'objetivo_km_hist', { cambios: [{ desde: '2000-01-03', km: 60 }] }), window._fb.save('config', 'objetivo_km_semana', { valor: 60 })])); return true; }
+  catch (e) { console.warn('migrarObjKm', e); return false; }
+}
+async function kmObjetivoEditar() {
+  const lunes = lunesDe(hoyStr());
+  const v = prompt('Objetivo de km caminados por semana (vale desde esta semana; las anteriores conservan el suyo)', objKmDe(lunes));
+  if (v == null) return;
+  const n = parseFloat(String(v).replace(',', '.'));
+  if (!(n > 0 && n <= 500)) return showToast('Objetivo no válido', '⚠️');
+  const h = (S.objKmHist || [{ desde: '2000-01-03', km: S.objKm }]).filter(c => c.desde !== lunes);
+  h.push({ desde: lunes, km: n }); h.sort((a, b) => a.desde.localeCompare(b.desde));
+  try { await conTiempo(Promise.all([window._fb.save('config', 'objetivo_km_hist', { cambios: h }), window._fb.save('config', 'objetivo_km_semana', { valor: n })])); showToast(`Objetivo: ${fmtN(n)} km/semana desde esta semana`, '🎯'); await refrescar(); }
+  catch (e) { errorFb(e, 'guardar'); }
+}
+const kmColor = (km, obj, actual) => km >= obj ? 'var(--sc)' : actual ? 'var(--ink)' : km >= obj * 0.65 ? '#d9b44a' : 'var(--e1)';
+function kmIrSemana(lunes) { S.kmSem = lunes; renderKmSemana(); $('km-b')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+function kmMover(n) { const l = addDias(S.kmSem || lunesDe(hoyStr()), 7 * n); if (l > lunesDe(hoyStr())) return; S.kmSem = l; renderKmSemana(); }
+function kmRango(n) { S.kmRango = n; renderKmSemana(); }
+function renderKmSemana() {
+  if (!$('km-b')) return;
+  const hoy = hoyStr(), lunesHoy = lunesDe(hoy);
+  if (!S.kmSem || S.kmSem > lunesHoy) S.kmSem = lunesHoy;
+  const L = S.kmSem, actual = L === lunesHoy, obj = objKmDe(L), km = r1(statsRango(L, addDias(L, 6)).kmCam), dif = r1(km - obj);
+  const semanas = Math.round((parseISO(lunesHoy) - parseISO(L)) / (7 * 864e5));
+  const dias = Array.from({ length: 7 }, (_, i) => addDias(L, i)), kmD = dias.map(f => r1(statsRango(f, f).kmCam)), maxD = Math.max(1, ...kmD);
+  const d1 = parseISO(L), d7 = parseISO(addDias(L, 6)), mes = d => d.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '');
+  const rango = d1.getMonth() === d7.getMonth() ? `${d1.getDate()} – ${d7.getDate()} ${mes(d7)}` : `${d1.getDate()} ${mes(d1)} – ${d7.getDate()} ${mes(d7)}`;
+  $('km-b').innerHTML = `
+    <div class="kmb-nav"><button class="dv-flecha" onclick="kmMover(-1)" aria-label="Semana anterior">‹</button>
+      <div><b>${rango}</b><div class="hoy-tiny">${actual ? 'esta semana' : semanas === 1 ? 'la semana pasada' : `hace ${semanas} semanas`}</div></div>
+      <button class="dv-flecha" onclick="kmMover(1)" ${actual ? 'disabled' : ''} aria-label="Semana siguiente">›</button></div>
+    <div class="kmb-num"><span>${fmtKm(km)}</span><small>km de ${fmtN(obj)} <button class="ct-obj" onclick="kmObjetivoEditar()" title="Cambiar objetivo">✏️</button></small></div>
+    <div class="kmb-dif" style="color:${dif >= 0 ? 'var(--sc)' : actual ? 'var(--txt2)' : '#f3b27e'}">${dif >= 0 ? `✓ +${fmtKm(dif)} km` : actual ? `Faltan ${fmtKm(-dif)} km` : `−${fmtKm(-dif)} km`}</div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100, obj ? km / obj * 100 : 0)}%; background:${kmColor(km, obj, actual)}"></div></div>
+    <div class="kmb-dias">${dias.map((f, i) => `<div><span class="kmb-v">${kmD[i] ? fmtKm(kmD[i]) : ''}</span><i style="height:${kmD[i] ? Math.max(4, kmD[i] / maxD * 48) : 2}px; ${kmD[i] ? '' : 'background:var(--bg3)'}"></i><small>${'LMXJVSD'[i]}</small></div>`).join('')}</div>
+    <div class="hoy-tiny" style="text-align:center;">${kmD.filter(v => v).length} días caminados</div>`;
+  // C: últimas 8 semanas
+  const filas = Array.from({ length: 8 }, (_, i) => addDias(lunesHoy, -7 * i)).map(l => {
+    const o = objKmDe(l), k = r1(statsRango(l, addDias(l, 6)).kmCam), es = l === lunesHoy, d = r1(k - o);
+    const tope = Math.max(o * 1.3, k, 1), pct = Math.min(100, k / tope * 100), marca = o / tope * 100, dl = parseISO(l);
+    return `<div class="kmc-fila${l === L ? ' sel' : ''}" onclick="kmIrSemana('${l}')"><span class="kmc-l">${es ? 'Esta' : `${dl.getDate()}/${dl.getMonth() + 1}`}</span>
+      <div class="kmc-bar"><i style="width:${pct}%; background:${kmColor(k, o, es)}"></i><b style="left:${marca}%"></b></div>
+      <span class="kmc-v">${fmtKm(k)} <small style="color:${d >= 0 ? 'var(--sc)' : es ? 'var(--txt3)' : k >= o * 0.65 ? '#e8cd7a' : '#f09a9a'}">${d >= 0 ? '+' + fmtKm(d) : '−' + fmtKm(-d)}</small></span></div>`;
+  }).join('');
+  $('km-c').innerHTML = `<div class="sb-tit">Últimas 8 semanas · la rayita es el objetivo</div>${filas}`;
+  // A: gráfica
+  $('km-a').style.display = S.kmGraf ? '' : 'none';
+  $('km-a-btn').textContent = S.kmGraf ? 'Ocultar gráfica' : '📊 Ver gráfica';
+  if (S.charts.km) { S.charts.km.destroy(); S.charts.km = null; }
+  if (!S.kmGraf) return;
+  const n = S.kmRango || 16; [8, 16, 26].forEach(k => $('kr-' + k).classList.toggle('on', k === n));
+  const sem = Array.from({ length: n }, (_, i) => addDias(lunesHoy, -7 * (n - 1 - i)));
+  const kms = sem.map(l => r1(statsRango(l, addDias(l, 6)).kmCam)), objs = sem.map(objKmDe);
+  const col = sem.map((l, i) => kmColor(kms[i], objs[i], l === lunesHoy).replace(/var\((--[\w-]+)\)/, (_, v) => cv(v)));
+  S.charts.km = new Chart($('km-chart').getContext('2d'), {
+    data: { labels: sem.map(l => { const d = parseISO(l); return `${d.getDate()}/${d.getMonth() + 1}`; }), datasets: [
+      { type: 'bar', data: kms, backgroundColor: col.map(c => c === cv('--e1') ? '#3a4766' : c), borderRadius: 3, order: 2, barPercentage: 0.8 },
+      { type: 'line', data: objs, borderColor: cv('--ink'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, stepped: 'middle', order: 1 }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      onClick: (ev, els) => { const e = els.find(x => x.datasetIndex === 0) || els[0]; if (e) kmIrSemana(sem[e.index]); },
+      scales: { x: { ...ejes, ticks: { ...ejes.ticks, maxTicksLimit: 8, autoSkip: true } }, y: { ...ejes, beginAtZero: true } } }
+  });
+}
+
 // ── Contador diario de flexiones y sentadillas (a la silla) ──
 const CONT_OBJ_DEF = { flex: 100, sent: 40 };
 const CONT_TXT = { flex: 'Flexiones', sent: 'Sentadillas a la silla' };
@@ -3564,7 +3633,7 @@ async function iniciar() {
   }));
   try {
     await cargarTodo();
-    if ((await migrarJalon()) | (await migrarDescansos())) await cargarTodo();
+    if ((await migrarJalon()) | (await migrarDescansos()) | (await migrarObjKm())) await cargarTodo();
     if (/[?&]ir=diario\b/.test(location.search)) goTo('diario'); else renderPantalla('stats');
   } catch (e) {
     console.error(e);
