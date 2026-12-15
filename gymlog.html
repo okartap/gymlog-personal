@@ -3043,11 +3043,11 @@ function setTema(t) {
 }
 function alternarTema() { setTema(temaActual() === 'noche' ? 'cafe' : 'noche'); }
 aplicarTema();
-// Constancia: un bloque con vista Año / Trimestre / Mes (siempre abre en Año)
+// Constancia: un bloque con vista Año (últimos 12 meses) / Trimestre / Mes (siempre abre en Año)
 function cnsVista(v) { S.cnsVista = v; renderHeatmap(); }
 function cnsMover(d) {
   const v = S.cnsVista || 'anio';
-  if (v === 'anio') S.cnsY = (S.cnsY || new Date().getFullYear()) + d;
+  if (v === 'anio') S.cnsOff = Math.min(0, (S.cnsOff || 0) + d);
   else if (v === 'trim') {
     let q = S.cnsQ + d, y = S.cnsQY;
     if (q > 3) { q = 0; y++; } if (q < 0) { q = 3; y--; }
@@ -3068,7 +3068,6 @@ function cnsResumen(desde, hasta) {
 function renderHeatmap() {
   const hoy = hoyStr(), ahora = new Date();
   if (!S.cnsVista) S.cnsVista = 'anio';
-  if (S.cnsY == null) S.cnsY = ahora.getFullYear();
   if (S.cnsQ == null) { S.cnsQ = Math.floor(ahora.getMonth() / 3); S.cnsQY = ahora.getFullYear(); }
   const v = S.cnsVista;
   ['anio', 'trim', 'mes'].forEach(k => $('cns-' + k)?.classList.toggle('on', k === v));
@@ -3076,7 +3075,12 @@ function renderHeatmap() {
   $('cns-mes-box').style.display = v === 'mes' ? '' : 'none';
   if (v === 'mes') { renderCalendario(); return; }
   let desde, hasta, titulo;
-  if (v === 'anio') { desde = `${S.cnsY}-01-01`; hasta = `${S.cnsY}-12-31`; titulo = String(S.cnsY); }
+  if (v === 'anio') {
+    const off = S.cnsOff || 0, m1 = ahora.getMonth() + off * 12;
+    const i = new Date(ahora.getFullYear(), m1 - 11, 1), f = new Date(ahora.getFullYear(), m1 + 1, 0);
+    desde = `${i.getFullYear()}-${pad(i.getMonth() + 1)}-01`; hasta = `${f.getFullYear()}-${pad(f.getMonth() + 1)}-${pad(f.getDate())}`;
+    titulo = off === 0 ? 'Últimos 12 meses' : `${MESES[i.getMonth()].slice(0, 3)} ${i.getFullYear()} – ${MESES[f.getMonth()].slice(0, 3)} ${f.getFullYear()}`;
+  }
   else {
     const m0 = S.cnsQ * 3, fin = new Date(S.cnsQY, m0 + 3, 0).getDate();
     desde = `${S.cnsQY}-${pad(m0 + 1)}-01`; hasta = `${S.cnsQY}-${pad(m0 + 3)}-${pad(fin)}`;
