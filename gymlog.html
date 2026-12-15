@@ -273,6 +273,14 @@ body { text-align:center; }
 .heat.anio { gap:1.5px; } .heat.anio > div { gap:1.5px; } .heat.anio u { width:4.5px; height:4.5px; border-radius:1.5px; }
 .heat.trim { gap:4px; } .heat.trim > div { gap:4px; } .heat.trim u { width:18px; height:18px; border-radius:4px; }
 .heat u.o { visibility:hidden; }
+.heat.a14 { gap:2px; } .heat.a14 > div { gap:2px; } .heat.a14 u { width:9px; height:9px; border-radius:2px; } .heat.a14 u.sep { margin-top:4px; }
+.heat-mes { display:flex; justify-content:center; gap:1.5px; height:14px; margin-bottom:3px; } .heat-mes.a14 { gap:2px; }
+.heat-mes span { width:4.5px; font-size:10px; color:var(--txt3); white-space:nowrap; overflow:visible; text-align:left; } .heat-mes.a14 span { width:9px; }
+.cns-st { display:flex; justify-content:center; gap:6px; margin:2px 0 12px; }
+.cns-st div { background:var(--bg3); border-radius:10px; padding:5px 10px; min-width:70px; text-align:center; }
+.cns-st b { display:block; font-size:17px; font-weight:600; color:var(--txt); } .cns-st span { font-size:10px; color:var(--txt3); }
+.cns-ley { gap:4px 10px !important; margin-top:10px !important; font-size:10px !important; } .cns-ley u, .cns-ley i { width:8px !important; height:8px !important; margin-right:3px !important; }
+.cns-alto { margin:10px 0 0 !important; } .cns-alto button { padding:3px 10px !important; font-size:11px !important; }
 .heat u.e1.nb { background:var(--sc); opacity:.55; } .heat u.e2.nb { background:var(--sc); }
 .heat u.nb:not(.e1):not(.e2) { background:transparent; box-shadow:inset 0 0 0 1.5px var(--sc); }
 .leyenda u.nb { background:var(--sc); } .leyenda u.nb.ring { background:transparent; box-shadow:inset 0 0 0 1.5px var(--sc); }
@@ -689,27 +697,23 @@ body.rl-on { overflow:hidden; }
         <button onclick="cnsMover(-1)" style="background:none; border:none; color:var(--txt2); cursor:pointer; font-size:22px; padding:4px 10px;">‹</button>
         <div style="text-align:center;">
           <div id="cal-titulo" style="font-weight:600; font-size:15px;"></div>
-          <div id="cal-mes-sub" style="font-size:11px; color:var(--txt3); margin-top:2px;"></div>
         </div>
         <button onclick="cnsMover(1)" style="background:none; border:none; color:var(--txt2); cursor:pointer; font-size:22px; padding:4px 10px;">›</button>
       </div>
+      <div class="cns-st" id="cal-mes-sub"></div>
       <div id="cns-heat-box">
+        <div class="heat-mes" id="heat-mes"></div>
         <div class="heat" id="heat"></div>
-        <div class="leyenda">
-          <span><u></u>nada</span><span><u class="e1"></u>entreno</span><span><u class="e2"></u>entreno + 10.000 pasos</span><span><u class="pp"></u>solo 10.000 pasos</span>
-          <span><u class="nb"></u>con color verde = sin cerveza</span>
+        <div class="leyenda cns-ley">
+          <span><u class="e1"></u>entreno</span><span><u class="e2"></u>+10.000</span><span><u class="pp"></u>solo pasos</span><span><u class="nb"></u>sin cerveza</span>
         </div>
-        <div style="margin-top:8px; font-size:11px; color:var(--txt3); text-align:center;">De lunes (arriba) a domingo (abajo).</div>
+        <div class="seg cns-alto" id="cns-alto"><button id="cns-a7" onclick="cnsAlto(7)">1 semana</button><button id="cns-a14" onclick="cnsAlto(14)">2 semanas</button></div>
       </div>
       <div id="cns-mes-box" style="display:none;">
         <div id="cal-dias" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:6px;"></div>
         <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;"></div>
-        <div class="leyenda">
-          <span><i class="ley-ent"></i>Día completo (cardio + fuerza)</span>
-          <span><i class="ley-half"></i>Solo una sesión</span>
-          <span><i class="pas-ring"></i>Pasos: el anillo se llena hasta 10.000</span>
-          <span><i style="background:var(--bg2); border:2px solid var(--ink); width:7px; height:7px;"></i>Día con bici</span>
-          <span><i style="background:var(--sc);"></i>Día sin cerveza</span>
+        <div class="leyenda cns-ley">
+          <span><i class="ley-ent"></i>completo</span><span><i class="ley-half"></i>1 sesión</span><span><i class="pas-ring"></i>pasos</span><span><i style="background:var(--bg2); border:2px solid var(--ink); width:7px; height:7px;"></i>bici</span><span><i style="background:var(--sc);"></i>sin cerveza</span>
         </div>
       </div>
     </div>
@@ -3055,6 +3059,11 @@ function cnsMover(d) {
   } else { calendarioMes(d); return; }
   renderHeatmap();
 }
+function cnsTiles(ent, d10, sc) {
+  const t = (n, l) => `<div><b>${n.toLocaleString('es-ES')}</b><span>${l}</span></div>`;
+  return t(ent, ent === 1 ? 'entreno' : 'entrenos') + t(d10, '10.000+ pasos') + t(sc, 'sin cerveza');
+}
+function cnsAlto(n) { S.cnsAlto = n; try { localStorage.setItem('cnsAlto', n); } catch (e) {} renderHeatmap(); }
 function cnsResumen(desde, hasta) {
   const R = calcRacha(), hoy = hoyStr();
   let ent = 0, d10 = 0, sc = 0;
@@ -3063,7 +3072,7 @@ function cnsResumen(desde, hasta) {
     if ((S.data.pasos[f] || 0) >= 10000) d10++;
     if (sinCerveza(f)) sc++;
   }
-  return `${ent} ${ent === 1 ? 'día entrenado' : 'días entrenados'} · ${d10} con 10.000+ pasos${sc ? ` · ${sc} sin cerveza` : ''}`;
+  return cnsTiles(ent, d10, sc);
 }
 function renderHeatmap() {
   const hoy = hoyStr(), ahora = new Date();
@@ -3086,23 +3095,32 @@ function renderHeatmap() {
     desde = `${S.cnsQY}-${pad(m0 + 1)}-01`; hasta = `${S.cnsQY}-${pad(m0 + 3)}-${pad(fin)}`;
     titulo = `${MESES[m0].slice(0, 3)} – ${MESES[m0 + 2].slice(0, 3)} ${S.cnsQY}`;
   }
+  if (!S.cnsAlto) { let a = 14; try { a = +localStorage.getItem('cnsAlto') || 14; } catch (e) {} S.cnsAlto = a === 7 ? 7 : 14; }
+  const alto = v === 'anio' ? S.cnsAlto : 7;
+  $('cns-alto').style.display = v === 'anio' ? '' : 'none';
+  ['7', '14'].forEach(k => $('cns-a' + k).classList.toggle('on', +k === S.cnsAlto));
   const R = calcRacha(), lun = lunesDe(desde);
-  let h = '';
-  for (let w = 0; addDias(lun, w * 7) <= hasta; w++) {
-    let c = '';
-    for (let d = 0; d < 7; d++) {
-      const f = addDias(lun, w * 7 + d);
-      if (f < desde || f > hasta) { c += '<u class="o"></u>'; continue; }
+  let h = '', mh = '';
+  for (let w = 0; addDias(lun, w * alto) <= hasta; w++) {
+    let c = '', etq = '';
+    for (let d = 0; d < alto; d++) {
+      const f = addDias(lun, w * alto + d), sep = d === 7 ? ' sep' : '';
+      if (f.slice(8) === '01' && f >= desde && f <= hasta) etq = MESES[+f.slice(5, 7) - 1].slice(0, 3);
+      if (f < desde || f > hasta) { c += `<u class="o${sep}"></u>`; continue; }
       const fut = f > hoy, e = !fut && R.ok.has(f), pz = !fut && R.pas.has(f);
-      c += `<u class="${e && pz ? 'e2' : e ? 'e1' : pz ? 'pp' : ''}${!fut && sinCerveza(f) ? ' nb' : ''}${fut ? ' f' : ''}" title="${fmtFecha(f)}"></u>`;
+      c += `<u class="${e && pz ? 'e2' : e ? 'e1' : pz ? 'pp' : ''}${!fut && sinCerveza(f) ? ' nb' : ''}${fut ? ' f' : ''}${sep}" title="${fmtFecha(f)}"></u>`;
     }
-    h += `<div>${c}</div>`;
+    h += `<div>${c}</div>`; mh += `<span>${etq}</span>`;
   }
   const el = $('heat');
-  el.className = 'heat ' + v;
+  el.className = 'heat ' + v + (alto === 14 ? ' a14' : '');
   el.innerHTML = h;
+  const hm = $('heat-mes');
+  hm.className = 'heat-mes' + (alto === 14 ? ' a14' : '');
+  hm.style.display = v === 'anio' ? '' : 'none';
+  hm.innerHTML = mh;
   $('cal-titulo').textContent = titulo;
-  $('cal-mes-sub').textContent = cnsResumen(desde, hasta);
+  $('cal-mes-sub').innerHTML = cnsResumen(desde, hasta);
 }
 function pintarLinea(clave, canvasId, labels, datasets, leyenda = false, escalasExtra = {}) {
   if (S.charts[clave]) S.charts[clave].destroy();
@@ -3358,7 +3376,7 @@ function renderCalendario() {
     html += circuloDia(f, ok, hoy, 'cal');
   }
   $('cal-grid').innerHTML = html;
-  $('cal-mes-sub').textContent = `${cumplidos} ${cumplidos === 1 ? 'día entrenado' : 'días entrenados'} · ${d10} con 10.000+ pasos${sc ? ` · ${sc} sin cerveza` : ''}`;
+  $('cal-mes-sub').innerHTML = cnsTiles(cumplidos, d10, sc);
 }
 
 // ── Pasos: resumen y gráfico ──
