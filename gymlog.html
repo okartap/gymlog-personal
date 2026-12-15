@@ -335,6 +335,7 @@ body { text-align:center; }
 body.kp-on { padding-bottom:300px; }
 .kp-in { caret-color:transparent; cursor:pointer; }
 .kp-in.kp-act { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
+.kp-in.kp-sel { background:color-mix(in srgb, var(--ink) 42%, var(--bg2)); }
 .peso-plan { margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:12px; color:var(--txt2); line-height:1.7; }
 .peso-plan b { color:var(--txt); }
 .tdee-box { text-align:center; }
@@ -1111,9 +1112,10 @@ function setCampo(id, v) {
 const kpGrupo = id => KP_GRUPOS.find(g => g.ids.includes(id));
 function activarCampo(id) {
   const kp = $('teclado'), caja = $(id).closest('.modal-overlay') || document.body; // dentro de la ventana abierta o de la pantalla
-  document.querySelectorAll('.kp-in.kp-act').forEach(e => e.classList.remove('kp-act'));
+  document.querySelectorAll('.kp-in.kp-act').forEach(e => e.classList.remove('kp-act', 'kp-sel'));
   document.querySelectorAll('.kp-on').forEach(e => e !== caja && e.classList.remove('kp-on'));
   $(id).classList.add('kp-act'); S.kp = id;
+  S.kpSel = getCampo(id) !== ''; $(id).classList.toggle('kp-sel', S.kpSel); // el valor queda «seleccionado»: la primera tecla lo sustituye
   if (kp.parentNode !== caja) caja.appendChild(kp);
   kp.classList.remove('hidden'); caja.classList.add('kp-on');
   $('kp-coma').style.visibility = id in KP_DEC ? 'visible' : 'hidden';
@@ -1122,8 +1124,8 @@ function activarCampo(id) {
 function cerrarTeclado() {
   $('teclado').classList.add('hidden');
   document.querySelectorAll('.kp-on').forEach(e => e.classList.remove('kp-on'));
-  document.querySelectorAll('.kp-act').forEach(e => e.classList.remove('kp-act'));
-  S.kp = null;
+  document.querySelectorAll('.kp-act').forEach(e => e.classList.remove('kp-act', 'kp-sel'));
+  S.kp = null; S.kpSel = false;
 }
 function kpTecla(k) {
   const id = S.kp;
@@ -1132,6 +1134,7 @@ function kpTecla(k) {
   if (k === 'ok') return cerrarTeclado();
   const dec = KP_DEC[id] || 0;
   let raw = getCampo(id);
+  if (S.kpSel) { raw = ''; S.kpSel = false; $(id).classList.remove('kp-sel'); if (k === 'del') { setCampo(id, ''); $(id).dispatchEvent(new Event('input')); if (id.startsWith('rg-')) rgGuardarBorrador(); return; } }
   if (k === 'del') raw = raw.slice(0, -1);
   else if (k === 'C') raw = '';
   else if (k === ',') { if (!dec || raw.includes(',')) return; raw = (raw || '0') + ','; }
