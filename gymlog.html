@@ -1312,9 +1312,19 @@ async function migrarJalon() {
     return true;
   } catch (e) { console.warn('migrarJalon', e); return false; }
 }
+// Una sola vez: Arm Curl, Arm Extension y Total Abdominal se crearon a mano con 1:30 por defecto; en la rutina van con 1:00
+async function migrarDescansos() {
+  try { if (localStorage.getItem('migDesc1')) return false; } catch (e) {}
+  const NOMBRES = ['arm curl', 'arm extension', 'total abdominal'];
+  const todos = S.data.ejercicios.filter(e => NOMBRES.includes((e.nombre || '').trim().toLowerCase()) && !e.descAjustado);
+  const fin = () => { try { localStorage.setItem('migDesc1', '1'); } catch (e) {} };
+  if (!todos.length) { if (S.data.ejercicios.length) fin(); return false; }
+  try { await Promise.all(todos.map(e => window._fb.update('ejercicios', e.id, { descAjustado: true, ...((e.descanso || DESC_DEF) === 90 ? { descanso: 60 } : {}) }))); fin(); return true; }
+  catch (e) { console.warn('migrarDescansos', e); return false; }
+}
 async function refrescar() {
   await cargarTodo();
-  if (await migrarJalon()) await cargarTodo();
+  if ((await migrarJalon()) | (await migrarDescansos())) await cargarTodo();
   renderPantalla(S.pantalla);
 }
 
@@ -3425,7 +3435,7 @@ async function iniciar() {
   }));
   try {
     await cargarTodo();
-    if (await migrarJalon()) await cargarTodo();
+    if ((await migrarJalon()) | (await migrarDescansos())) await cargarTodo();
     renderPantalla('stats');
   } catch (e) {
     console.error(e);
