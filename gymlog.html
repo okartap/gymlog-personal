@@ -480,8 +480,26 @@ span.fz-foto { background:var(--bg3); cursor:default; }
 .fz-fila .input-wrap { margin:0; }
 .descanso { position:fixed; left:12px; right:12px; bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px); z-index:150; background:var(--bg4); border:1px solid var(--ink); border-radius:14px; padding:8px 10px; display:flex; align-items:center; gap:8px; font-size:13px; color:var(--txt2); }
 .descanso.hidden { display:none; }
-body.ds-on .toast { bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 76px); }
-body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
+.rl-full { position:fixed; inset:0; z-index:400; background:rgba(8,12,24,.94); display:flex; align-items:center; justify-content:center; padding:24px; }
+.rl-full.hidden, .rl-mini.hidden { display:none !important; }
+.rl-caja { display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; width:100%; max-width:360px; }
+.rl-lbl { font-size:15px; color:var(--txt2); }
+.rl-anillo { position:relative; width:min(70vw, 260px); aspect-ratio:1; }
+.rl-anillo svg { width:100%; height:100%; transform:rotate(-90deg); }
+.rl-anillo circle { fill:none; stroke-width:12; }
+.rl-fondo { stroke:var(--bg3); }
+.rl-arco { stroke:var(--ink); stroke-linecap:round; transition:stroke-dashoffset .25s linear, stroke .3s; }
+.rl-anillo b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:56px; color:var(--txt); }
+.rl-full.prep .rl-arco { stroke:#f0b27a; } .rl-full.ok .rl-arco { stroke:var(--sc); }
+.rl-sub { font-size:14px; color:var(--txt2); min-height:20px; }
+.rl-btns, .rlm-btns { display:flex; gap:8px; justify-content:center; }
+.rl-btns button, .rlm-btns button { background:var(--bg3); border:1px solid var(--border2); color:var(--txt); border-radius:12px; padding:12px 18px; font-family:inherit; font-size:15px; cursor:pointer; }
+.rl-mini { display:flex; align-items:center; gap:8px; margin-top:6px; padding:6px 10px; border-radius:12px; border:1.5px solid var(--ink); background:color-mix(in srgb, var(--ink) 14%, var(--bg2)); cursor:pointer; }
+.rl-mini span#rlm-lbl { font-size:12px; color:var(--txt2); flex:1; text-align:left; line-height:1.2; }
+.rl-mini b { font-family:'DM Mono',monospace; font-size:26px; color:var(--txt); }
+.rl-mini .rlm-btns button { padding:6px 10px; font-size:12px; }
+.rl-mini.prep { border-color:#f0b27a; } .rl-mini.ok { border-color:var(--sc); background:color-mix(in srgb, var(--sc) 16%, var(--bg2)); }
+body.rl-on { overflow:hidden; }
 .descanso b { font-family:'DM Mono',monospace; font-size:22px; color:var(--txt); flex:1; text-align:center; }
 .descanso button { background:var(--bg3); border:1px solid var(--border2); color:var(--txt); border-radius:10px; padding:6px 10px; font-family:inherit; font-size:12px; cursor:pointer; }
 .descanso.fin { border-color:var(--sc); }
@@ -741,7 +759,8 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
     <div id="fz-tab-hoy">
       <div class="fz-top">
         <div class="fz-top-fila"><b id="fz-st-tit"></b><div class="fz-top-btns"><button class="btn btn-ghost fz-term" id="fz-cancelar" onclick="fzCancelar()">Cancelar</button><button class="btn btn-primary fz-term" id="fz-terminar" onclick="fzTerminar()">Terminar</button></div></div>
-        <div class="fz-st"><div class="fz-st-durbox" onclick="fzDurAbrir(false)" title="Cambiar duración"><small>Duración ✏️</small><span id="fz-st-dur">—</span></div><div><small>Volumen</small><span id="fz-st-vol">0 kg</span></div><div><small>Series</small><span id="fz-st-ser">0 de 0</span></div></div>
+        <div class="rl-mini hidden" id="rl-mini" onclick="if (!event.target.closest('button')) rlMostrar()"><span id="rlm-lbl"></span><b id="rlm-t">0:00</b><span class="rlm-btns" id="rlm-btns"></span></div>
+        <div class="fz-st" id="fz-st-box"><div class="fz-st-durbox" onclick="fzDurAbrir(false)" title="Cambiar duración"><small>Duración ✏️</small><span id="fz-st-dur">—</span></div><div><small>Volumen</small><span id="fz-st-vol">0 kg</span></div><div><small>Series</small><span id="fz-st-ser">0 de 0</span></div></div>
       </div>
       <div class="card">
         <div class="dv-nav-fila">
@@ -908,15 +927,15 @@ body.ds-on #app { padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)
 </div>
 
 <!-- Contador de descanso (Fuerza) -->
-<div id="crono-bar" class="descanso crono hidden">
-  <span id="cr-fase">Prepárate</span><b id="cr-t">0:10</b>
-  <button onclick="cronoParar()">Parar</button>
+<div id="rl-full" class="rl-full hidden" onclick="if (event.target === this) rlOcultar()">
+  <div class="rl-caja">
+    <div class="rl-lbl" id="rl-lbl"></div>
+    <div class="rl-anillo"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" class="rl-fondo"/><circle cx="100" cy="100" r="88" class="rl-arco" id="rl-arco"/></svg><b id="rl-t">0:00</b></div>
+    <div class="rl-sub" id="rl-sub"></div>
+    <div class="rl-btns" id="rl-btns"></div>
+  </div>
 </div>
-<div id="descanso-bar" class="descanso hidden">
-  <span>⏱ Descanso</span><b id="ds-t">1:30</b>
-  <button onclick="descansoMas(15)">+15 s</button>
-  <button onclick="descansoParar()">Saltar</button>
-</div>
+<video id="rl-video" playsinline muted loop style="position:fixed; width:1px; height:1px; opacity:0; pointer-events:none; left:-10px; top:-10px;"></video>
 
 <!-- Foto del ejercicio (posición inicial y final) -->
 <div id="modal-foto-ej" class="modal-overlay hidden">
@@ -2249,7 +2268,7 @@ function fzHecho(i, j) {
   if (x.lado) $(`fz-lr-${i}`).innerHTML = resumenLados(it);
   const otro = x.lado === 'i' ? it.series[j + 1] : null;
   if (x.hecho && otro?.lado === 'd' && !otro.hecho) return; // de la izquierda pasas directo a la derecha, sin descanso
-  if (x.hecho) descansoIniciar(ejDe(it.ej)?.descanso || DESC_DEF);
+  if (x.hecho) descansoIniciar(ejDe(it.ej)?.descanso || DESC_DEF, i, j);
 }
 function resumenLados(it) {
   const t = l => { const ss = it.series.filter(x => x.lado === l); return { n: ss.length, h: ss.filter(x => x.hecho).length, r: ss.filter(x => x.hecho).reduce((a, x) => a + (x.r || 0), 0) }; };
@@ -2295,7 +2314,11 @@ function fzAnadir(ejId) {
   if (S.kp) cerrarTeclado();
   const e = ejDe(ejId); if (!e) return;
   const ult = fzUltimo(ejId, S.fz.fecha);
-  S.fz.items.push({ ej: e.id, nombre: e.nombre, tipo: e.tipo, medida: e.medida, series: nuevasSeries(e, ult ? (ult.series.some(x => x.lado) ? ult.series.filter(x => x.lado === 'i').length : ult.series.length) : 3, e.medida === 'seg' ? 30 : 10) });
+  // Si el ejercicio está en alguna rutina: 2 series las 2 primeras veces y luego las de la rutina (igual que al cargar la rutina)
+  const enRut = RUTINAS.flatMap(r => r.items).find(x => x[0].toLowerCase() === e.nombre.toLowerCase());
+  const veces = Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].ejercicios.some(x => x.ej === e.id)).length;
+  const nSer = enRut ? (veces < 2 ? Math.min(2, enRut[3]) : enRut[3]) : ult ? (ult.series.some(x => x.lado) ? ult.series.filter(x => x.lado === 'i').length : ult.series.length) : 3;
+  S.fz.items.push({ ej: e.id, nombre: e.nombre, tipo: e.tipo, medida: e.medida, series: nuevasSeries(e, nSer, enRut ? enRut[4] : e.medida === 'seg' ? 30 : 10) });
   fzCambio(); pintarSesion();
 }
 function fzQuitar(i) {
@@ -2444,7 +2467,10 @@ function pintarFzProgreso() {
 
 // ── Contador de descanso: barra fija encima del menú, pitido y vibración al acabar, pantalla encendida mientras corre ──
 const fmtReloj = sg => `${Math.floor(sg / 60)}:${String(Math.round(sg % 60)).padStart(2, '0')}`;
+const NOSLEEP_MP4 = 'data:video/mp4;base64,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'; // vídeo mudo de 1 s (NoSleep.js, licencia MIT)
 async function pantallaEncendida(on) {
+  const v = $('rl-video'); // refuerzo para iPhone (app en la pantalla de inicio): un vídeo mudo en bucle mantiene la pantalla encendida
+  try { if (on) { if (!v.src) v.src = NOSLEEP_MP4; v.play()?.catch?.(() => {}); } else v.pause(); } catch (e) {}
   try {
     if (on && 'wakeLock' in navigator && !S.wl) { S.wl = await navigator.wakeLock.request('screen'); S.wl.addEventListener?.('release', () => { S.wl = null; }); }
     if (!on && S.wl) { await S.wl.release(); S.wl = null; }
@@ -2458,19 +2484,50 @@ function pitido() {
   } catch (e) {}
   try { navigator.vibrate?.([300, 150, 300]); } catch (e) {}
 }
-function descansoIniciar(sg) {
+// ── Reloj (descanso y cronómetro de ejercicios por tiempo) ──
+// Al arrancar se ve a pantalla completa; «Ocultar» lo pasa a la cabecera fija de Fuerza y tocándolo allí vuelve a pantalla completa.
+function rlMostrar() { S.rlFull = true; rlPintarModo(); }
+function rlOcultar() { S.rlFull = false; rlPintarModo(); }
+function rlPintarModo() {
+  const on = !!(S.ds || S.cr);
+  $('rl-full').classList.toggle('hidden', !(on && S.rlFull));
+  $('rl-mini').classList.toggle('hidden', !on || S.rlFull);
+  document.body.classList.toggle('rl-on', on && S.rlFull);
+}
+// estado: '' (azul) · 'prep' (naranja) · 'ok' (verde: últimos segundos o «¡Aguanta!»)
+function rlPintar({ lbl, sub, t, frac, estado, btns }) {
+  $('rl-lbl').innerHTML = lbl; $('rl-sub').innerHTML = sub || '';
+  $('rl-t').textContent = t; $('rlm-t').textContent = t; $('rlm-lbl').innerHTML = lbl;
+  const c = 2 * Math.PI * 88; $('rl-arco').style.strokeDasharray = c; $('rl-arco').style.strokeDashoffset = c * (1 - Math.max(0, Math.min(1, frac)));
+  ['rl-full', 'rl-mini'].forEach(id => { $(id).classList.toggle('prep', estado === 'prep'); $(id).classList.toggle('ok', estado === 'ok'); });
+  if (btns !== S.rlBtns) { S.rlBtns = btns; $('rl-btns').innerHTML = btns + `<button onclick="rlOcultar()">Ocultar</button>`; $('rlm-btns').innerHTML = btns; }
+}
+function rlTexto(i, j) { // «Siguiente: serie 2 · 30 kg × 10» (la siguiente serie sin marcar)
+  const its = S.fz?.items || [];
+  for (let a = i; a < its.length; a++) {
+    const it = its[a], b0 = a === i ? j + 1 : 0;
+    for (let b = b0; b < it.series.length; b++) {
+      const x = it.series[b]; if (x.hecho) continue;
+      const n = x.lado ? it.series.slice(0, b).filter(y => y.lado === x.lado).length + 1 : b + 1;
+      return `Siguiente: ${a === i ? '' : esc(it.nombre) + ' · '}serie ${n}${x.lado ? ' ' + LADO_TXT[x.lado] : ''}${x.kg ? ' · ' + kgC(x.kg) + ' kg' : ''}${x.r ? ' × ' + x.r + (it.medida === 'seg' ? ' s' : '') : ''}`;
+    }
+  }
+  return 'Era la última serie 💪';
+}
+function descansoIniciar(sg, i, j) {
   try { const ctx = S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)()); ctx.resume?.(); } catch (e) {} // el sonido se desbloquea con este toque
-  S.ds = { fin: Date.now() + sg * 1000 };
-  $('descanso-bar').classList.remove('hidden', 'fin'); document.body.classList.add('ds-on');
+  S.ds = { fin: Date.now() + sg * 1000, total: sg, nombre: i != null ? S.fz?.items[i]?.nombre : '', sig: i != null ? rlTexto(i, j) : '' };
   clearInterval(S.dsInt); S.dsInt = setInterval(descansoTic, 250);
   pantallaEncendida(true);
+  S.rlBtns = null; S.rlFull = true; rlPintarModo();
   descansoTic();
 }
 function descansoTic() {
   if (!S.ds) return;
   const queda = Math.max(0, Math.ceil((S.ds.fin - Date.now()) / 1000));
-  $('ds-t').textContent = fmtReloj(queda);
-  if (queda <= 0) { pitido(); $('descanso-bar').classList.add('fin'); $('ds-t').textContent = '¡A por la siguiente!'; S.ds = null; clearInterval(S.dsInt); pantallaEncendida(false); setTimeout(() => { if (!S.ds) { $('descanso-bar').classList.add('hidden'); document.body.classList.remove('ds-on'); } }, 4000); }
+  rlPintar({ lbl: `⏱ Descanso${S.ds.nombre ? ' · ' + esc(S.ds.nombre) : ''}`, sub: S.ds.sig, t: fmtReloj(queda), frac: (S.ds.fin - Date.now()) / 1000 / S.ds.total, estado: queda <= 5 ? 'ok' : '',
+    btns: `<button onclick="descansoMas(15)">+15 s</button><button onclick="descansoParar()">Saltar</button>` });
+  if (queda <= 0) { pitido(); descansoParar(); }
 }
 // Cronómetro para ejercicios por tiempo: 10 s para colocarte, cuenta atrás de los segundos de la serie, ✓ automático.
 // En los ejercicios por lado, al acabar la Izq arranca sola la Dcha (con otros 10 s para cambiar de lado); el descanso, tras la Dcha.
@@ -2484,8 +2541,8 @@ function cronoIniciar(i, j) {
   descansoParar(); clearInterval(S.crInt);
   try { const ctx = S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)()); ctx.resume?.(); } catch (e) {}
   S.cr = { i, j, fase: 'prep', fin: Date.now() + CRONO_PREP * 1000, obj, ult: null };
-  $('crono-bar').classList.remove('hidden', 'aguanta'); document.body.classList.add('ds-on');
   pantallaEncendida(true);
+  S.rlBtns = null; S.rlFull = true; rlPintarModo();
   S.crInt = setInterval(cronoTic, 200); cronoTic();
 }
 function cronoTxt() { const it = S.fz.items[S.cr.i], x = it.series[S.cr.j]; return esc(it.nombre) + (x.lado ? ' · ' + LADO_TXT[x.lado] : ''); }
@@ -2496,14 +2553,14 @@ function cronoTic() {
   const c = S.cr; if (!c) return;
   if (!S.fz?.items[c.i]?.series[c.j]) return cronoParar(true);
   const queda = Math.max(0, Math.ceil((c.fin - Date.now()) / 1000));
+  const parar = `<button onclick="cronoParar()">Parar</button>`;
   if (c.fase === 'prep') {
-    $('cr-fase').innerHTML = `Prepárate<br><small>${cronoTxt()}</small>`; $('cr-t').textContent = fmtReloj(queda);
     if (queda <= 3 && queda > 0 && c.ult !== queda) { c.ult = queda; pitidoCorto(); }
-    if (queda <= 0) { c.fase = 'hold'; c.ini = Date.now(); c.fin = Date.now() + c.obj * 1000; c.ult = null; pitidoCorto(990); try { navigator.vibrate?.(200); } catch (e) {} $('crono-bar').classList.add('aguanta'); }
-    else return;
+    if (queda > 0) return rlPintar({ lbl: `Prepárate · ${cronoTxt()}`, sub: `Luego ${c.obj} s`, t: fmtReloj(queda), frac: (c.fin - Date.now()) / 1000 / CRONO_PREP, estado: 'prep', btns: parar });
+    c.fase = 'hold'; c.ini = Date.now(); c.fin = Date.now() + c.obj * 1000; c.ult = null; pitidoCorto(990); try { navigator.vibrate?.(200); } catch (e) {}
   }
   const q2 = Math.max(0, Math.ceil((c.fin - Date.now()) / 1000));
-  $('cr-fase').innerHTML = `¡Aguanta!<br><small>${cronoTxt()}</small>`; $('cr-t').textContent = fmtReloj(q2);
+  rlPintar({ lbl: `¡Aguanta! · ${cronoTxt()}`, sub: 'Si no aguantas, «Parar» apunta los segundos hechos', t: fmtReloj(q2), frac: (c.fin - Date.now()) / 1000 / c.obj, estado: 'ok', btns: parar });
   if (q2 <= 0) cronoFin(c.obj);
 }
 function cronoFin(sg) {
@@ -2519,11 +2576,11 @@ function cronoParar(silencio) {
   const c = S.cr;
   if (c && !silencio && c.fase === 'hold') { const hechos = Math.round((Date.now() - c.ini) / 1000); if (hechos > 0) return cronoFin(hechos); }
   S.cr = null; clearInterval(S.crInt);
-  $('crono-bar').classList.add('hidden'); $('crono-bar').classList.remove('aguanta');
-  if (!S.ds) { document.body.classList.remove('ds-on'); pantallaEncendida(false); }
+  rlPintarModo();
+  if (!S.ds) pantallaEncendida(false);
 }
-function descansoMas(sg) { if (!S.ds) return; S.ds.fin += sg * 1000; descansoTic(); }
-function descansoParar() { S.ds = null; clearInterval(S.dsInt); $('descanso-bar').classList.add('hidden'); document.body.classList.remove('ds-on'); pantallaEncendida(false); }
+function descansoMas(sg) { if (!S.ds) return; S.ds.fin += sg * 1000; S.ds.total += sg; descansoTic(); }
+function descansoParar() { S.ds = null; clearInterval(S.dsInt); rlPintarModo(); if (!S.cr) pantallaEncendida(false); }
 
 // ── Crear / editar ejercicios ──
 function ejTipo(t) { S.ej.tipo = t; ['maquina', 'libre', 'corporal'].forEach(k => $('ej-t-' + k).classList.toggle('on', k === t)); }
