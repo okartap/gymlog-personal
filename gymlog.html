@@ -270,6 +270,9 @@ body { text-align:center; }
 .heat u.e1 { background:var(--e1); } .heat u.e2 { background:var(--ink); }
 .heat u.pp { background:transparent; box-shadow:inset 0 0 0 1.5px var(--e1); }
 .heat u.f { opacity:.35; }
+.heat.anio { gap:1.5px; } .heat.anio > div { gap:1.5px; } .heat.anio u { width:4.5px; height:4.5px; border-radius:1.5px; }
+.heat.trim { gap:4px; } .heat.trim > div { gap:4px; } .heat.trim u { width:18px; height:18px; border-radius:4px; }
+.heat u.o { visibility:hidden; }
 .heat u.e1.nb { background:var(--sc); opacity:.55; } .heat u.e2.nb { background:var(--sc); }
 .heat u.nb:not(.e1):not(.e2) { background:transparent; box-shadow:inset 0 0 0 1.5px var(--sc); }
 .leyenda u.nb { background:var(--sc); } .leyenda u.nb.ring { background:transparent; box-shadow:inset 0 0 0 1.5px var(--sc); }
@@ -679,14 +682,36 @@ body.rl-on { overflow:hidden; }
       </div>
     </div>
 
-    <div class="sec-label">🗓️ Este año</div>
-    <div class="card" style="padding:16px;">
-      <div class="heat" id="heat"></div>
-      <div class="leyenda">
-        <span><u></u>nada</span><span><u class="e1"></u>entreno</span><span><u class="e2"></u>entreno + 10.000 pasos</span><span><u class="pp"></u>solo 10.000 pasos</span>
-        <span><u class="nb"></u>con color verde = sin cerveza</span>
+    <div class="sec-label">🗓️ Constancia</div>
+    <div class="card cal-card" style="padding:16px;">
+      <div class="seg" id="cns-seg"><button id="cns-anio" onclick="cnsVista('anio')">Año</button><button id="cns-trim" onclick="cnsVista('trim')">Trimestre</button><button id="cns-mes" onclick="cnsVista('mes')">Mes</button></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+        <button onclick="cnsMover(-1)" style="background:none; border:none; color:var(--txt2); cursor:pointer; font-size:22px; padding:4px 10px;">‹</button>
+        <div style="text-align:center;">
+          <div id="cal-titulo" style="font-weight:600; font-size:15px;"></div>
+          <div id="cal-mes-sub" style="font-size:11px; color:var(--txt3); margin-top:2px;"></div>
+        </div>
+        <button onclick="cnsMover(1)" style="background:none; border:none; color:var(--txt2); cursor:pointer; font-size:22px; padding:4px 10px;">›</button>
       </div>
-      <div style="margin-top:8px; font-size:11px; color:var(--txt3);">Últimas 26 semanas, de lunes (arriba) a domingo (abajo).</div>
+      <div id="cns-heat-box">
+        <div class="heat" id="heat"></div>
+        <div class="leyenda">
+          <span><u></u>nada</span><span><u class="e1"></u>entreno</span><span><u class="e2"></u>entreno + 10.000 pasos</span><span><u class="pp"></u>solo 10.000 pasos</span>
+          <span><u class="nb"></u>con color verde = sin cerveza</span>
+        </div>
+        <div style="margin-top:8px; font-size:11px; color:var(--txt3); text-align:center;">De lunes (arriba) a domingo (abajo).</div>
+      </div>
+      <div id="cns-mes-box" style="display:none;">
+        <div id="cal-dias" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:6px;"></div>
+        <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;"></div>
+        <div class="leyenda">
+          <span><i class="ley-ent"></i>Día completo (cardio + fuerza)</span>
+          <span><i class="ley-half"></i>Solo una sesión</span>
+          <span><i class="pas-ring"></i>Pasos: el anillo se llena hasta 10.000</span>
+          <span><i style="background:var(--bg2); border:2px solid var(--ink); width:7px; height:7px;"></i>Día con bici</span>
+          <span><i style="background:var(--sc);"></i>Día sin cerveza</span>
+        </div>
+      </div>
     </div>
 
     <div class="sec-label">⚖️ Peso</div>
@@ -736,27 +761,6 @@ body.rl-on { overflow:hidden; }
         </div>
         <div class="chart-wrap"><canvas id="km-chart"></canvas></div>
         <div class="hoy-tiny" style="text-align:center;">Toca una barra para ver esa semana arriba</div>
-      </div>
-    </div>
-
-    <div class="sec-label">📆 Calendario de hábito</div>
-    <div class="card cal-card">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-        <button onclick="calendarioMes(-1)" style="background:none; border:none; color:var(--txt2); cursor:pointer; font-size:22px; padding:4px 10px;">‹</button>
-        <div style="text-align:center;">
-          <div id="cal-titulo" style="font-weight:600; font-size:15px;"></div>
-          <div id="cal-mes-sub" style="font-size:11px; color:var(--txt3); margin-top:2px;"></div>
-        </div>
-        <button onclick="calendarioMes(1)" style="background:none; border:none; color:var(--txt2); cursor:pointer; font-size:22px; padding:4px 10px;">›</button>
-      </div>
-      <div id="cal-dias" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:6px;"></div>
-      <div id="cal-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;"></div>
-      <div class="leyenda">
-        <span><i class="ley-ent"></i>Día completo (cardio + fuerza)</span>
-        <span><i class="ley-half"></i>Solo una sesión</span>
-        <span><i class="pas-ring"></i>Pasos: el anillo se llena hasta 10.000</span>
-        <span><i style="background:var(--bg2); border:2px solid var(--ink); width:7px; height:7px;"></i>Día con bici</span>
-        <span><i style="background:var(--sc);"></i>Día sin cerveza</span>
       </div>
     </div>
 
@@ -3039,19 +3043,62 @@ function setTema(t) {
 }
 function alternarTema() { setTema(temaActual() === 'noche' ? 'cafe' : 'noche'); }
 aplicarTema();
+// Constancia: un bloque con vista Año / Trimestre / Mes (siempre abre en Año)
+function cnsVista(v) { S.cnsVista = v; renderHeatmap(); }
+function cnsMover(d) {
+  const v = S.cnsVista || 'anio';
+  if (v === 'anio') S.cnsY = (S.cnsY || new Date().getFullYear()) + d;
+  else if (v === 'trim') {
+    let q = S.cnsQ + d, y = S.cnsQY;
+    if (q > 3) { q = 0; y++; } if (q < 0) { q = 3; y--; }
+    S.cnsQ = q; S.cnsQY = y;
+  } else { calendarioMes(d); return; }
+  renderHeatmap();
+}
+function cnsResumen(desde, hasta) {
+  const R = calcRacha(), hoy = hoyStr();
+  let ent = 0, d10 = 0, sc = 0;
+  for (let f = desde; f <= hasta && f <= hoy; f = addDias(f, 1)) {
+    if (R.ok.has(f)) ent++;
+    if ((S.data.pasos[f] || 0) >= 10000) d10++;
+    if (sinCerveza(f)) sc++;
+  }
+  return `${ent} ${ent === 1 ? 'día entrenado' : 'días entrenados'} · ${d10} con 10.000+ pasos${sc ? ` · ${sc} sin cerveza` : ''}`;
+}
 function renderHeatmap() {
-  const R = calcRacha(), hoy = hoyStr(), lun = addDias(lunesDe(hoy), -25 * 7);
+  const hoy = hoyStr(), ahora = new Date();
+  if (!S.cnsVista) S.cnsVista = 'anio';
+  if (S.cnsY == null) S.cnsY = ahora.getFullYear();
+  if (S.cnsQ == null) { S.cnsQ = Math.floor(ahora.getMonth() / 3); S.cnsQY = ahora.getFullYear(); }
+  const v = S.cnsVista;
+  ['anio', 'trim', 'mes'].forEach(k => $('cns-' + k)?.classList.toggle('on', k === v));
+  $('cns-heat-box').style.display = v === 'mes' ? 'none' : '';
+  $('cns-mes-box').style.display = v === 'mes' ? '' : 'none';
+  if (v === 'mes') { renderCalendario(); return; }
+  let desde, hasta, titulo;
+  if (v === 'anio') { desde = `${S.cnsY}-01-01`; hasta = `${S.cnsY}-12-31`; titulo = String(S.cnsY); }
+  else {
+    const m0 = S.cnsQ * 3, fin = new Date(S.cnsQY, m0 + 3, 0).getDate();
+    desde = `${S.cnsQY}-${pad(m0 + 1)}-01`; hasta = `${S.cnsQY}-${pad(m0 + 3)}-${pad(fin)}`;
+    titulo = `${MESES[m0].slice(0, 3)} – ${MESES[m0 + 2].slice(0, 3)} ${S.cnsQY}`;
+  }
+  const R = calcRacha(), lun = lunesDe(desde);
   let h = '';
-  for (let w = 0; w < 26; w++) {
+  for (let w = 0; addDias(lun, w * 7) <= hasta; w++) {
     let c = '';
     for (let d = 0; d < 7; d++) {
-      const f = addDias(lun, w * 7 + d), fut = f > hoy;
-      const e = R.ok.has(f), pz = R.pas.has(f);
-      c += `<u class="${e && pz ? 'e2' : e ? 'e1' : pz ? 'pp' : ''}${sinCerveza(f) ? ' nb' : ''}${fut ? ' f' : ''}" title="${fmtFecha(f)}"></u>`;
+      const f = addDias(lun, w * 7 + d);
+      if (f < desde || f > hasta) { c += '<u class="o"></u>'; continue; }
+      const fut = f > hoy, e = !fut && R.ok.has(f), pz = !fut && R.pas.has(f);
+      c += `<u class="${e && pz ? 'e2' : e ? 'e1' : pz ? 'pp' : ''}${!fut && sinCerveza(f) ? ' nb' : ''}${fut ? ' f' : ''}" title="${fmtFecha(f)}"></u>`;
     }
     h += `<div>${c}</div>`;
   }
-  $('heat').innerHTML = h;
+  const el = $('heat');
+  el.className = 'heat ' + v;
+  el.innerHTML = h;
+  $('cal-titulo').textContent = titulo;
+  $('cal-mes-sub').textContent = cnsResumen(desde, hasta);
 }
 function pintarLinea(clave, canvasId, labels, datasets, leyenda = false, escalasExtra = {}) {
   if (S.charts[clave]) S.charts[clave].destroy();
@@ -3067,7 +3114,6 @@ function pintarLinea(clave, canvasId, labels, datasets, leyenda = false, escalas
 // ════════════════════════════════════════
 function renderStats() {
   renderHeatmap();
-  renderCalendario();
   renderPasosStats();
   const hoy = hoyStr();
 
