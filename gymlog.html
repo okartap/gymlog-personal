@@ -457,6 +457,7 @@ body::before { content:''; position:fixed; top:0; left:0; right:0; height:env(sa
 .fz-toca.baja { background:rgba(236,143,69,.18); color:#f3b27e; }
 .fz-marca { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; flex-wrap:wrap; }
 .fz-marca span { font-size:11px; color:var(--txt3); }
+.fz-marca-tit { text-align:center; font-size:11px; color:var(--txt3); margin-top:8px; } .fz-marca-tit + .fz-marca { margin-top:4px; } .fz-marca + .fz-marca { margin-top:4px; } .fz-marca-tit ~ .fz-marca span { min-width:34px; text-align:right; }
 .fz-marca button { background:var(--bg2); color:var(--txt2); border:1px solid var(--border); border-radius:10px; padding:6px 10px; font:inherit; font-size:12px; cursor:pointer; }
 .fz-marca button.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
 .fz-marca button.on.sube { background:var(--sc); border-color:var(--sc); }
@@ -2257,21 +2258,41 @@ function pintarSesion() {
 }
 // Sesiones seguidas (antes de la fecha) con el mismo peso máximo en un ejercicio · 0 si no lleva peso
 const AVISO_PESO = [3, 4, 5];
-function fzMismoPeso(ejId, antesDe) {
+function fzMismoPeso(ejId, antesDe, lado) {
   const kgs = Object.keys(S.data.fzSes).filter(f => f < antesDe).sort().reverse()
     .map(f => S.data.fzSes[f].ejercicios.find(x => x.ej === ejId)).filter(Boolean)
-    .map(x => Math.max(0, ...x.series.map(y => y.kg || 0)));
+    .map(x => Math.max(0, ...x.series.filter(y => !lado || y.lado === lado).map(y => y.kg || 0)));
   if (!kgs.length || !(kgs[0] > 0)) return { n: 0, kg: 0 };
   let n = 0; while (n < kgs.length && kgs[n] === kgs[0]) n++;
   return { n, kg: kgs[0] };
 }
 function fzAviso(ejId) {
+  const ult = fzUltimo(ejId, S.fz.fecha);
+  if (ult?.series.some(y => y.lado)) { // por lado: un aviso por cada lado, el color lo marca el peor
+    const av = ['i', 'd'].map(l => ({ l, ...fzMismoPeso(ejId, S.fz.fecha, l) })).filter(x => x.n >= AVISO_PESO[0]);
+    if (!av.length) return { cls: '', txt: '' };
+    const n = Math.max(...av.map(x => x.n)), ic = k => k >= AVISO_PESO[2] ? '🔴' : k >= AVISO_PESO[1] ? '🟠' : '🟡';
+    return { cls: n >= AVISO_PESO[2] ? ' av3' : n >= AVISO_PESO[1] ? ' av2' : ' av1', txt: av.map(x => `${ic(x.n)} ${LADO_TXT[x.l]}: ${x.n} sesiones con ${kgC(x.kg)} kg`).join(' · ') + (n >= AVISO_PESO[2] ? ' · ¿subes la próxima?' : '') };
+  }
   const { n, kg } = fzMismoPeso(ejId, S.fz.fecha);
   if (n < AVISO_PESO[0]) return { cls: '', txt: '' };
   if (n >= AVISO_PESO[2]) return { cls: ' av3', txt: `🔴 Llevas ${n} sesiones con ${kgC(kg)} kg · ¿subes la próxima?` };
   return { cls: n >= AVISO_PESO[1] ? ' av2' : ' av1', txt: `${n >= AVISO_PESO[1] ? '🟠' : '🟡'} ${n} sesiones seguidas con ${kgC(kg)} kg` };
 }
-function fzMarca(i, m) { const it = S.fz.items[i]; it.marca = it.marca === m ? 'igual' : m; fzCambio(); pintarSesion(); }
+// Marca «próxima vez»: texto ('sube'/'igual'/'baja') o, en ejercicios por lado, { i, d } con una marca por lado
+function marcaDe(m, lado) { return (typeof m === 'object' && m ? (lado ? m[lado] : null) : m) || 'igual'; }
+function marcaLimpia(m) { if (m && typeof m === 'object') { const o = {}; if (m.i && m.i !== 'igual') o.i = m.i; if (m.d && m.d !== 'igual') o.d = m.d; return Object.keys(o).length ? o : null; } return m && m !== 'igual' ? m : null; }
+function fzMarca(i, m, lado) {
+  const it = S.fz.items[i];
+  if (lado) { const o = typeof it.marca === 'object' && it.marca ? { ...it.marca } : {}; o[lado] = (o[lado] || 'igual') === m ? 'igual' : m; it.marca = o; }
+  else it.marca = it.marca === m ? 'igual' : m;
+  fzCambio(); pintarSesion();
+}
+function tocaTxt(m) { // «⬆ toca subir» / «⬆ Izq toca subir · ⬇ Dcha toca bajar»
+  const t = x => x === 'sube' ? '⬆' : x === 'baja' ? '⬇' : '';
+  if (m && typeof m === 'object') return ['i', 'd'].filter(l => marcaDe(m, l) !== 'igual').map(l => `${t(m[l])} ${LADO_TXT[l]} toca ${m[l] === 'sube' ? 'subir' : 'bajar'}`).join(' · ');
+  return m === 'sube' ? '⬆ toca subir' : m === 'baja' ? '⬇ toca bajar' : '';
+}
 // Cardio al acabar la fuerza: se guarda como un cardio más de ese día (cuenta para tus 2 cardios)
 function pintarFzCardio() {
   const f = S.fz.fecha, hechos = cardiosDe(f);
@@ -2313,9 +2334,10 @@ function fzBloque(it, i) {
   const ult = fzUltimo(it.ej, S.fz.fecha), seg = it.medida === 'seg', corp = it.tipo === 'corporal', d = ejDe(it.ej)?.descanso || DESC_DEF, nota = ejDe(it.ej)?.nota;
   const ant = j => { const x = serieAnt(ult, it, j); return x ? `${x.kg ? kgC(x.kg) + '×' : ''}${x.r}${seg ? ' s' : ''}` : '—'; };
   const lado = it.series.some(x => x.lado), numS = j => { const x = it.series[j]; return x.lado ? it.series.slice(0, j).filter(y => y.lado === x.lado).length + 1 : j + 1; };
-  const av = fzAviso(it.ej), mk = it.marca || 'igual', tocaSubir = ult?.marca === 'sube', tocaBajar = ult?.marca === 'baja';
+  const av = fzAviso(it.ej), toca = tocaTxt(ult?.marca), tocaCls = /⬆/.test(toca) && !/⬇/.test(toca) ? 'sube' : /⬇/.test(toca) && !/⬆/.test(toca) ? 'baja' : 'sube';
+  const marcaFila = (lado) => { const mk = marcaDe(it.marca, lado), a = lado ? `, '${lado}'` : ''; return `<div class="fz-marca"><span>${lado ? LADO_TXT[lado] : 'Próxima vez'}</span><button class="${mk === 'baja' ? 'on baja' : ''}" onclick="fzMarca(${i}, 'baja'${a})">⬇ Bajar</button><button class="${mk === 'igual' ? 'on' : ''}" onclick="fzMarca(${i}, 'igual'${a})">= Igual</button><button class="${mk === 'sube' ? 'on sube' : ''}" onclick="fzMarca(${i}, 'sube'${a})">⬆ Subir</button></div>`; };
   return `<div class="card fz-ej${av.cls}">
-    <div class="fz-ej-hd">${fotoEj(it)}<div class="fz-ej-tit"><b>${esc(it.nombre)}</b><span class="dv-tag">${EJ_TIPO[it.tipo] || ''}${it.series.some(x => x.lado) ? ' · por lado' : ''}</span>${tocaSubir ? '<span class="fz-toca sube">⬆ Toca subir</span>' : tocaBajar ? '<span class="fz-toca baja">⬇ Toca bajar</span>' : ''}</div><button class="fz-x" onclick="fzQuitar(${i})" aria-label="Quitar ejercicio">✕</button></div>
+    <div class="fz-ej-hd">${fotoEj(it)}<div class="fz-ej-tit"><b>${esc(it.nombre)}</b><span class="dv-tag">${EJ_TIPO[it.tipo] || ''}${it.series.some(x => x.lado) ? ' · por lado' : ''}</span>${toca ? `<span class="fz-toca ${tocaCls}">${toca.charAt(0) === '⬆' || toca.charAt(0) === '⬇' ? toca.replace(/^(.) t/, '$1 T') : toca}</span>` : ''}</div><button class="fz-x" onclick="fzQuitar(${i})" aria-label="Quitar ejercicio">✕</button></div>
     ${av.txt ? `<div class="fz-aviso">${av.txt}</div>` : ''}
     <div class="fz-chips2"><button class="fz-reloj" onclick="ejAbrir('${it.ej}')">⏱ Descanso ${fmtReloj(d)}</button>${nota ? `<span class="fz-nota2">${esc(nota)}</span>` : ''}</div>
     <div class="fz-t fz-th"><span>Serie</span><span>Anterior</span><span>${corp ? 'Lastre' : /asistid/i.test(it.nombre) ? 'Ayuda' : 'Kg'}</span><span>${seg ? 'Seg' : 'Reps'}</span><span>✓</span></div>
@@ -2327,7 +2349,7 @@ function fzBloque(it, i) {
       <button class="fz-ck" onclick="fzHecho(${i}, ${j})" aria-label="Serie hecha">✓</button></div>`).join('')}
     ${lado ? `<div class="fz-lados" id="fz-lr-${i}">${resumenLados(it)}</div>` : ''}
     <button class="fz-addser" onclick="fzAnadirSerie(${i})">＋ Añadir serie${lado ? ' (Izq + Dcha)' : ''}</button>
-    <div class="fz-marca"><span>Próxima vez</span><button class="${mk === 'baja' ? 'on baja' : ''}" onclick="fzMarca(${i}, 'baja')">⬇ Bajar</button><button class="${mk === 'igual' ? 'on' : ''}" onclick="fzMarca(${i}, 'igual')">= Igual</button><button class="${mk === 'sube' ? 'on sube' : ''}" onclick="fzMarca(${i}, 'sube')">⬆ Subir</button></div>
+    ${lado ? `<div class="fz-marca-tit">Próxima vez</div>${marcaFila('i')}${marcaFila('d')}` : marcaFila()}
   </div>`;
 }
 // Cada tecla del teclado propio lanza 'input' (sin burbujeo): se escucha en captura y actualiza la serie
@@ -2422,7 +2444,7 @@ function fzResumenRutina(rid) {
     const veces = e ? Object.keys(S.data.fzSes).filter(f => f < S.fz.fecha && S.data.fzSes[f].ejercicios.some(x => x.ej === e.id)).length : 0;
     const nSer = veces < 2 ? Math.min(2, series) : series, ult = e ? fzUltimo(e.id, S.fz.fecha) : null;
     const kgs = ult ? ult.series.map(x => x.kg).filter(v => v != null) : [];
-    const ultTxt = (ult?.marca === 'sube' ? '⬆ toca subir · ' : ult?.marca === 'baja' ? '⬇ toca bajar · ' : '') + (kgs.length ? `última vez ${kgC(Math.max(...kgs))} kg${tipo === 'maquina' && /asistid/i.test(nombre) ? ' de ayuda' : ''}` : 'primera vez');
+    const tt = tocaTxt(ult?.marca), ultTxt = (tt ? tt + ' · ' : '') + (kgs.length ? `última vez ${kgC(Math.max(...kgs))} kg${tipo === 'maquina' && /asistid/i.test(nombre) ? ' de ayuda' : ''}` : 'primera vez');
     const img = imgDe(nombre);
     return `<div class="rr-fila">${img ? `<img src="img/ej/${img}-0.jpg" alt="">` : '<div class="rr-sin">🏋️</div>'}<div class="rr-txt"><b>${esc(nombre)}</b><span>${nSer} × ${reps}${medida === 'seg' ? ' s' : ''}${esLado(e || { nombre }) ? ' por lado' : ''} · descanso ${descanso} s · ${ultTxt}</span></div></div>`;
   });
@@ -2485,7 +2507,7 @@ async function fzGuardar() {
     if (it.series.some(x => !(x.r > 0))) return showToast(`Revisa ${it.medida === 'seg' ? 'los segundos' : 'las repeticiones'} de ${it.nombre}`, '⚠️');
     if (it.series.some(x => x.kg != null && (x.kg < 0 || x.kg > 500))) return showToast(`Revisa el peso de ${it.nombre}`, '⚠️');
   }
-  const doc = { fecha: f, ejercicios: items.map(it => ({ ej: it.ej, nombre: it.nombre, tipo: it.tipo, medida: it.medida, ...(it.marca && it.marca !== 'igual' ? { marca: it.marca } : {}), series: it.series.map(x => ({ r: x.r, ...(x.kg ? { kg: x.kg } : {}), ...(x.lado ? { lado: x.lado } : {}) })) })) };
+  const doc = { fecha: f, ejercicios: items.map(it => ({ ej: it.ej, nombre: it.nombre, tipo: it.tipo, medida: it.medida, ...(marcaLimpia(it.marca) ? { marca: marcaLimpia(it.marca) } : {}), series: it.series.map(x => ({ r: x.r, ...(x.kg ? { kg: x.kg } : {}), ...(x.lado ? { lado: x.lado } : {}) })) })) };
   const dur = S.fz.durManual != null ? S.fz.durManual : S.fz.inicio ? Math.round((Date.now() - S.fz.inicio) / 60000) : previa?.duracion;
   if (dur) doc.duracion = dur;
   if (S.fz.rutina || previa?.rutina) doc.rutina = S.fz.rutina || previa.rutina;
