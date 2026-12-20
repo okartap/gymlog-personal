@@ -2633,7 +2633,7 @@ function rlTexto(i, j) { // «Siguiente: serie 2 · 30 kg × 10» (la siguiente 
 }
 function descansoIniciar(sg, i, j) {
   try { const ctx = S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)()); ctx.resume?.(); } catch (e) {} // el sonido se desbloquea con este toque
-  S.ds = { fin: Date.now() + sg * 1000, total: sg, nombre: i != null ? S.fz?.items[i]?.nombre : '', sig: i != null ? rlTexto(i, j) : '' };
+  S.ds = { fin: Date.now() + sg * 1000, total: sg, i, j, nombre: i != null ? S.fz?.items[i]?.nombre : '', sig: i != null ? rlTexto(i, j) : '' };
   clearInterval(S.dsInt); S.dsInt = setInterval(descansoTic, 250);
   pantallaEncendida(true);
   S.rlBtns = null; S.rlFull = true; rlPintarModo();
@@ -2643,15 +2643,28 @@ function descansoTic() {
   if (!S.ds) return;
   const queda = Math.max(0, Math.ceil((S.ds.fin - Date.now()) / 1000));
   rlPintar({ lbl: `⏱ Descanso${S.ds.nombre ? ' · ' + esc(S.ds.nombre) : ''}`, sub: S.ds.sig, t: fmtReloj(queda), frac: (S.ds.fin - Date.now()) / 1000 / S.ds.total, estado: queda <= 5 ? 'ok' : '',
-    btns: `<button onclick="descansoMas(15)">+15 s</button><button onclick="descansoParar()">Saltar</button>` });
+    btns: `<button onclick="descansoMas(15)">+15 s</button><button onclick="descansoSaltar()">Saltar</button>` });
   // Avisos: un pitido a los 10 s y uno por segundo en los 5 últimos
   if (queda > 0 && S.ds.ult !== queda && (queda === 10 && S.ds.total > 10 || queda <= 5)) { S.ds.ult = queda; pitidoCorto(queda === 10 ? 520 : 660); try { navigator.vibrate?.(queda === 10 ? 120 : 60); } catch (e) {} }
-  if (queda <= 0) { pitido(); descansoParar(); }
+  if (queda <= 0) { pitido(); descansoSaltar(true); }
+}
+// En ejercicios por tiempo (planchas), al acabar el descanso la siguiente serie del mismo ejercicio arranca sola, sin preparación
+function siguienteCrono(i, j) {
+  const it = S.fz?.items[i]; if (!it || it.medida !== 'seg') return null;
+  const k = it.series.findIndex((x, b) => b > j && !x.hecho);
+  return k >= 0 ? k : null;
+}
+function descansoSaltar(fin) {
+  const d = S.ds; descansoParar();
+  if (!d || d.i == null) return;
+  const k = siguienteCrono(d.i, d.j);
+  if (k != null) cronoIniciar(d.i, k, true);
 }
 // Cronómetro para ejercicios por tiempo: 10 s para colocarte, cuenta atrás de los segundos de la serie, ✓ automático.
 // En los ejercicios por lado, al acabar la Izq arranca sola la Dcha (con otros 10 s para cambiar de lado); el descanso, tras la Dcha.
+// Avisos al aguantar: pitido a los 10 s y en los 5 últimos. Tras el descanso, la siguiente serie arranca sola (sin los 10 s).
 const CRONO_PREP = 10;
-function cronoIniciar(i, j) {
+function cronoIniciar(i, j, sinPrep) {
   if (S.kp) cerrarTeclado();
   const it = S.fz?.items[i], x = it?.series[j]; if (!x) return;
   if (x.hecho) return showToast('Esa serie ya está hecha', 'ℹ️');
@@ -2659,7 +2672,7 @@ function cronoIniciar(i, j) {
   x.r = obj; setCampo(`fz-r-${i}-${j}`, obj);
   descansoParar(); clearInterval(S.crInt);
   try { const ctx = S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)()); ctx.resume?.(); } catch (e) {}
-  S.cr = { i, j, fase: 'prep', fin: Date.now() + CRONO_PREP * 1000, obj, ult: null };
+  S.cr = sinPrep ? { i, j, fase: 'hold', ini: Date.now(), fin: Date.now() + obj * 1000, obj, ult: null } : { i, j, fase: 'prep', fin: Date.now() + CRONO_PREP * 1000, obj, ult: null };
   pantallaEncendida(true);
   S.rlBtns = null; S.rlFull = true; rlPintarModo();
   S.crInt = setInterval(cronoTic, 200); cronoTic();
@@ -2679,6 +2692,7 @@ function cronoTic() {
     c.fase = 'hold'; c.ini = Date.now(); c.fin = Date.now() + c.obj * 1000; c.ult = null; pitidoCorto(990); try { navigator.vibrate?.(200); } catch (e) {}
   }
   const q2 = Math.max(0, Math.ceil((c.fin - Date.now()) / 1000));
+  if (q2 > 0 && c.ult !== q2 && (q2 === 10 && c.obj > 10 || q2 <= 5)) { c.ult = q2; pitidoCorto(q2 === 10 ? 520 : 660); try { navigator.vibrate?.(q2 === 10 ? 120 : 60); } catch (e) {} }
   rlPintar({ lbl: `¡Aguanta! · ${cronoTxt()}`, sub: 'Si no aguantas, «Parar» apunta los segundos hechos', t: fmtReloj(q2), frac: (c.fin - Date.now()) / 1000 / c.obj, estado: 'ok', btns: parar });
   if (q2 <= 0) cronoFin(c.obj);
 }
