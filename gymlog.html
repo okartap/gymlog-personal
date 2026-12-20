@@ -868,6 +868,15 @@ body.rl-on { overflow:hidden; }
     </div>
 
     <div id="fz-tab-prog">
+      <div class="sec-label">🏋️ Kilos levantados (volumen)</div>
+      <div class="card" id="vol-card">
+        <div class="seg" id="vol-seg"><button id="vol-ses" onclick="volVista('ses')">Sesión</button><button id="vol-rut" onclick="volVista('rut')">Rutina</button><button id="vol-sem" onclick="volVista('sem')">Semana</button></div>
+        <div id="vol-res" style="text-align:center; margin:4px 0 8px;"></div>
+        <div class="chart-wrap"><canvas id="vol-chart"></canvas></div>
+        <div class="leyenda cns-ley" id="vol-ley"></div>
+        <div class="hoy-tiny" style="text-align:center; margin-top:6px;">Kilos × repeticiones de todas las series (las planchas no suman).</div>
+      </div>
+      <div class="sec-label">📈 Por ejercicio</div>
       <div class="card">
         <div class="fz-chips" id="fz-prog-ejs"></div>
         <div id="fz-prog-res" style="text-align:center; font-size:13px; margin:6px 0;"></div>
@@ -2079,6 +2088,7 @@ const RUTINAS = [
     ['Upper Back', 'maquina', 'reps', 2, 12, 60, 'Technogym · 12–15 reps'], ['Arm Curl', 'maquina', 'reps', 2, 12, 60, 'Bíceps'], ['Arm Extension', 'maquina', 'reps', 2, 12, 60, 'Tríceps'] ] },
   { id: 'infB', nombre: 'Inferior B', dia: 6, items: [
     ['Prensa con pies altos', 'maquina', 'reps', 3, 12, 90, 'Leg Press · más glúteo, menos rodilla · hasta 90°'], ['Curl femoral tumbado', 'maquina', 'reps', 3, 10, 90, 'Prone Leg Curl · 10–12 reps'],
+    ['Hip thrust', 'maquina', 'reps', 2, 10, 90, 'En máquina · 10–12 reps'],
     ['Patada de glúteo en polea', 'maquina', 'reps', 2, 12, 60, 'Por pierna · empieza por la izquierda · rodilla sin bloquear'], ['Aductor en máquina', 'maquina', 'reps', 2, 15, 60, ''],
     ['Total Abdominal', 'maquina', 'reps', 2, 12, 60, '12–15 reps'], ['Plancha frontal', 'corporal', 'seg', 3, 30, 45, ''] ] }
 ];
@@ -2546,7 +2556,42 @@ function fzLadosDe(ejId, fechas, usaKg) { // valores por lado (null si esa sesi�
   if (!its.some(it => it?.series.some(x => x.lado))) return null;
   return { i: its.map(it => it ? v(it, 'i') : null), d: its.map(it => it ? v(it, 'd') : null) };
 }
+// ── Volumen: kilos × repeticiones de cada sesión, con tres vistas ──
+const VOL_COL = { 'Superior A': '#5bb8f0', 'Superior B': '#8fa7ff', 'Inferior A': '#2fb36b', 'Inferior B': '#8fc79a' }, VOL_OTRA = '#9aa0aa';
+function volSes(g) { return Math.round((g?.ejercicios || []).reduce((a, x) => a + (x.medida === 'seg' ? 0 : x.series.reduce((b, y) => b + (y.kg || 0) * (y.r || 0), 0)), 0)); }
+function volVista(v) { S.volVista = v; pintarVolumen(); }
+function volPct(a, b) { if (!b) return ''; const p = Math.round((a - b) / b * 100); return `<span style="color:${p >= 0 ? 'var(--sc)' : '#f09a9a'}">${p >= 0 ? '+' : '−'}${Math.abs(p)} %</span>`; }
+function pintarVolumen() {
+  if (!$('vol-chart')) return;
+  const v = S.volVista || 'ses';
+  ['ses', 'rut', 'sem'].forEach(k => $('vol-' + k).classList.toggle('on', k === v));
+  const ses = Object.keys(S.data.fzSes).sort().map(f => ({ f, r: S.data.fzSes[f].rutina || 'Otra', v: volSes(S.data.fzSes[f]) })).filter(x => x.v > 0);
+  if (S.charts.vol) { S.charts.vol.destroy(); S.charts.vol = null; }
+  const col = r => VOL_COL[r] || VOL_OTRA, fl = f => { const d = parseISO(f); return `${d.getDate()}/${d.getMonth() + 1}`; };
+  const rutinas = [...new Set(ses.map(x => x.r))].sort((a, b) => (a === 'Otra') - (b === 'Otra') || a.localeCompare(b));
+  $('vol-ley').innerHTML = v === 'sem' ? '' : rutinas.map(r => `<span><u style="background:${col(r)}"></u>${r}</span>`).join('');
+  if (!ses.length) { $('vol-res').innerHTML = '<span class="hoy-tiny">Aún no hay sesiones con kilos apuntados.</span>'; return; }
+  const opt = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => fmtN(c.parsed.y) + ' kg' } } },
+    scales: { x: { ...ejes, ticks: { ...ejes.ticks, maxTicksLimit: 8, autoSkip: true } }, y: { ...ejes, beginAtZero: true, ticks: { ...ejes.ticks, callback: x => fmtN(x) } } } };
+  if (v === 'ses') {
+    const u = ses[ses.length - 1], ant = [...ses].reverse().find(x => x.f < u.f && x.r === u.r), ult = ses.slice(-16);
+    $('vol-res').innerHTML = `<div style="font-size:20px; font-weight:600;">Última: ${fmtN(u.v)} kg</div><div class="hoy-tiny">${u.r} · ${fmtFecha(u.f)}${ant ? ` · ${volPct(u.v, ant.v)} frente a la anterior ${u.r}` : ''}</div>`;
+    S.charts.vol = new Chart($('vol-chart').getContext('2d'), { type: 'bar', data: { labels: ult.map(x => fl(x.f)), datasets: [{ data: ult.map(x => x.v), backgroundColor: ult.map(x => col(x.r)), borderRadius: 3 }] }, options: opt });
+  } else if (v === 'rut') {
+    const ult = ses.slice(-24), fechas = ult.map(x => x.f);
+    const filas = rutinas.map(r => { const xs = ses.filter(x => x.r === r); const a = xs[xs.length - 1], p = xs[0]; return `<div>${r}: <b>${fmtN(a.v)} kg</b>${xs.length > 1 ? ` · ${volPct(a.v, p.v)} desde la 1.ª` : ''}</div>`; }).join('');
+    $('vol-res').innerHTML = `<div class="hoy-tiny" style="line-height:1.6;">${filas}</div>`;
+    S.charts.vol = new Chart($('vol-chart').getContext('2d'), { type: 'line', data: { labels: fechas.map(fl), datasets: rutinas.map(r => ({ data: ult.map(x => x.r === r ? x.v : null), borderColor: col(r), backgroundColor: col(r), spanGaps: true, borderWidth: 2.5, pointRadius: 3.5, tension: 0.2 })) }, options: opt });
+  } else {
+    const lh = lunesDe(hoyStr()), sem = Array.from({ length: 12 }, (_, i) => addDias(lh, -7 * (11 - i)));
+    const tot = sem.map(l => ses.filter(x => x.f >= l && x.f <= addDias(l, 6)).reduce((a, x) => a + x.v, 0));
+    const nS = sem.map(l => ses.filter(x => x.f >= l && x.f <= addDias(l, 6)).length);
+    $('vol-res').innerHTML = `<div style="font-size:20px; font-weight:600;">Esta semana: ${fmtN(tot[11])} kg</div><div class="hoy-tiny">${nS[11]} ${nS[11] === 1 ? 'sesión' : 'sesiones'}${tot[10] ? ` · ${volPct(tot[11], tot[10])} frente a la semana pasada` : ''}</div>`;
+    S.charts.vol = new Chart($('vol-chart').getContext('2d'), { type: 'bar', data: { labels: sem.map(fl), datasets: [{ data: tot, backgroundColor: sem.map(l => l === lh ? '#5bb8f0' : '#3d6f91'), borderRadius: 3 }] }, options: opt });
+  }
+}
 function pintarFzProgreso() {
+  pintarVolumen();
   const conDatos = S.data.ejercicios.filter(e => Object.values(S.data.fzSes).some(g => g.ejercicios.some(x => x.ej === e.id)));
   if (!conDatos.find(e => e.id === S.fzProgEj)) S.fzProgEj = conDatos[0]?.id;
   $('fz-prog-ejs').innerHTML = conDatos.map(e => `<button class="${e.id === S.fzProgEj ? 'on' : ''}" onclick="S.fzProgEj='${e.id}'; pintarFzProgreso()">${esc(e.nombre)}</button>`).join('') || '<div class="hoy-tiny">Guarda alguna sesión para ver tu progreso.</div>';
