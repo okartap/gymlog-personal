@@ -2580,17 +2580,23 @@ function fzEnMarcha() { return !!(S.fz && S.fz.inicio); }
 async function pantallaEncendida(on) {
   if (!on && (fzEnMarcha() || S.ds || S.cr)) return;
   const v = $('rl-video'); // refuerzo para iPhone (app en la pantalla de inicio): un vídeo mudo en bucle mantiene la pantalla encendida
-  try { if (on) { if (!v.src) v.src = NOSLEEP_MP4; v.play()?.catch?.(() => {}); } else v.pause(); } catch (e) {}
+  try { if (on) { if (!v.src) v.src = NOSLEEP_MP4; if (v.paused) v.play()?.catch?.(() => {}); } else v.pause(); } catch (e) {}
+  audioDespertar();
   try {
     if (on && 'wakeLock' in navigator && !S.wl) { S.wl = await navigator.wakeLock.request('screen'); S.wl.addEventListener?.('release', () => { S.wl = null; }); }
     if (!on && S.wl) { await S.wl.release(); S.wl = null; }
   } catch (e) { S.wl = null; } // el navegador puede negarlo (batería baja, etc.): el contador sigue igual
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (fzEnMarcha()) pantallaEncendida(true); if (S.ds) { pantallaEncendida(true); descansoTic(); } if (S.cr) { pantallaEncendida(true); cronoTic(); } });
-document.addEventListener('pointerdown', () => { if (fzEnMarcha() && !S.wl) pantallaEncendida(true); }, true);
+// Sonido: en iPhone el audio puede quedarse «interrumpido» (p. ej. al arrancar el vídeo que mantiene la pantalla encendida).
+// Se reactiva en cada toque y justo antes de cada pitido.
+function audioCtx() { try { return S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { return null; } }
+function audioDespertar() { const c = S.audio; try { if (c && c.state !== 'running') c.resume?.()?.catch?.(() => {}); } catch (e) {} }
+document.addEventListener('pointerdown', () => { if (fzEnMarcha() && !S.wl) pantallaEncendida(true); audioDespertar(); }, true);
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => audioDespertar(), true));
 function pitido() {
   try {
-    const ctx = S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)());
+    const ctx = audioCtx(); audioDespertar();
     [0, 0.35, 0.7].forEach(t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.value = 0.25; o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.2); });
   } catch (e) {}
   try { navigator.vibrate?.([300, 150, 300]); } catch (e) {}
@@ -2660,7 +2666,7 @@ function cronoIniciar(i, j) {
 }
 function cronoTxt() { const it = S.fz.items[S.cr.i], x = it.series[S.cr.j]; return esc(it.nombre) + (x.lado ? ' · ' + LADO_TXT[x.lado] : ''); }
 function pitidoCorto(f = 660) {
-  try { const ctx = S.audio || (S.audio = new (window.AudioContext || window.webkitAudioContext)()), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.12); } catch (e) {}
+  try { const ctx = audioCtx(); audioDespertar(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.12); } catch (e) {}
 }
 function cronoTic() {
   const c = S.cr; if (!c) return;
