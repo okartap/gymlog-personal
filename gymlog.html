@@ -2076,7 +2076,8 @@ const RUTINAS = [
   { id: 'supA', nombre: 'Superior A', dia: 1, items: [
     ['Vertical Traction (jalón)', 'maquina', 'reps', 3, 10, 90, 'Jalón en máquina · 10–12 reps · prepara las dominadas'],
     ['Chest Press', 'maquina', 'reps', 3, 10, 90, 'Technogym · 10–12 reps'], ['Low Row', 'maquina', 'reps', 3, 10, 90, 'Remo bajo Technogym · 10–12 reps'],
-    ['Shoulder Press Iso-Lateral', 'maquina', 'reps', 2, 10, 60, 'Hammer Strength · 10–12 reps'], ['Total Abdominal', 'maquina', 'reps', 2, 12, 60, '12–15 reps · sin tirar del cuello'] ] },
+    ['Shoulder Press Iso-Lateral', 'maquina', 'reps', 2, 10, 60, 'Hammer Strength · 10–12 reps'],
+    ['Pectoral', 'maquina', 'reps', 2, 12, 60, 'Technogym · contractora · los dos brazos · no abras más atrás de los hombros'], ['Total Abdominal', 'maquina', 'reps', 2, 12, 60, '12–15 reps · sin tirar del cuello'] ] },
   { id: 'infA', nombre: 'Inferior A', dia: 2, items: [
     ['Prensa de piernas', 'maquina', 'reps', 3, 12, 90, 'Leg Press · rodilla hasta 90°, sin bajar más'], ['Curl femoral sentado', 'maquina', 'reps', 3, 10, 90, 'Leg Curl · 10–12 reps'],
     ['Hip thrust', 'maquina', 'reps', 3, 10, 90, 'En máquina · 10–12 reps'], ['Prensa a una pierna', 'maquina', 'reps', 2, 10, 60, 'Leg Press ligera · por pierna · empieza por la izquierda'],
@@ -2142,7 +2143,7 @@ const EJ_IMG = [
   [/dominadas? asistidas?/, 'band_assisted_pull-up'], [/vertical traction/, 'wide-grip_lat_pulldown'], [/escapular/, 'scapular_pull-up'], [/dominadas?/, 'pullups'],
   [/press (de )?pecho/, 'leverage_chest_press'], [/press inclinado/, 'leverage_incline_chest_press'], [/press (de )?hombro/, 'leverage_shoulder_press'],
   [/agarre neutro|jal[oó]n.*(estrecho|neutro)/, 'v-bar_pulldown'], [/jal[oó]n/, 'wide-grip_lat_pulldown'], [/remo.*m[aá]quina.*una mano|remo.*una mano.*m[aá]quina/, 'leverage_iso_row'], [/remo a una mano|remo.*mancuerna/, 'one-arm_dumbbell_row'], [/remo/, 'seated_cable_rows'],
-  [/crunch/, 'ab_crunch_machine'], [/contractor inverso|pec deck/, 'reverse_machine_flyes'], [/patada de gl[uú]teo/, 'one-legged_cable_kickback'], [/face pull/, 'face_pull'], [/pallof/, 'pallof_press'], [/prensa/, 'leg_press'], [/curl femoral tumbado|femoral tumbado/, 'lying_leg_curls'], [/curl femoral/, 'seated_leg_curl'],
+  [/crunch/, 'ab_crunch_machine'], [/^pectoral|butterfly|contractora de pecho|aperturas? (de pecho|en m[aá]quina)/, 'butterfly'], [/contractor inverso|pec deck/, 'reverse_machine_flyes'], [/patada de gl[uú]teo/, 'one-legged_cable_kickback'], [/face pull/, 'face_pull'], [/pallof/, 'pallof_press'], [/prensa/, 'leg_press'], [/curl femoral tumbado|femoral tumbado/, 'lying_leg_curls'], [/curl femoral/, 'seated_leg_curl'],
   [/hip thrust|puente de gl[uú]teo/, 'barbell_hip_thrust'], [/abductor/, 'thigh_abductor'], [/aductor/, 'thigh_adductor'], [/plancha lateral/, 'side_bridge'], [/plancha/, 'plank'],
   [/elevaciones laterales/, 'side_lateral_raise'], [/curl (de )?b[ií]ceps/, 'standing_biceps_cable_curl'], [/tr[ií]ceps/, 'triceps_pushdown'], [/dead bug/, 'dead_bug'],
   [/extensi[oó]n de cadera|hiperextensi/, 'hyperextensions_back_extensions'], [/paseo|granjero/, 'farmers_walk'], [/goblet/, 'goblet_squat'], [/flexiones/, 'pushups'], [/peso muerto/, 'stiff-legged_dumbbell_deadlift']
