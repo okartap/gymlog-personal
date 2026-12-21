@@ -2207,13 +2207,13 @@ function fzDurAbrir(alTerminar) {
   if (!S.fz?.items.length && !S.data.fzSes[S.fz?.fecha]) return showToast('Aún no hay entreno', 'ℹ️');
   S.fzDurTerminar = !!alTerminar;
   const m = fzDurActual();
-  montarDurSel('fzd-sel', m == null ? 60 : Math.round(m));
+  montarDurSel('fzd-sel', m == null ? 60 : Math.round(m * 60) / 60); // con segundos
   $('fzd-tit').textContent = alTerminar ? '⏱ ¿Cuánto ha durado el entreno?' : '⏱ Duración del entreno';
   $('fzd-ok').textContent = alTerminar ? 'Guardar entreno' : 'Aplicar';
   openModal('modal-fz-dur');
 }
 async function fzDurOk() {
-  const min = Math.round(leerDurSel('fzd-sel'));
+  const min = leerDurSel('fzd-sel'); // minutos con decimales: guarda también los segundos
   if (!(min > 0) || min > 600) return showToast('Duración no válida', '⚠️');
   S.fz.durManual = min;
   closeModal('modal-fz-dur');
@@ -2519,7 +2519,7 @@ async function fzGuardar() {
     if (it.series.some(x => x.kg != null && (x.kg < 0 || x.kg > 500))) return showToast(`Revisa el peso de ${it.nombre}`, '⚠️');
   }
   const doc = { fecha: f, ejercicios: items.map(it => ({ ej: it.ej, nombre: it.nombre, tipo: it.tipo, medida: it.medida, ...(marcaLimpia(it.marca) ? { marca: marcaLimpia(it.marca) } : {}), series: it.series.map(x => ({ r: x.r, ...(x.kg ? { kg: x.kg } : {}), ...(x.lado ? { lado: x.lado } : {}) })) })) };
-  const dur = S.fz.durManual != null ? S.fz.durManual : S.fz.inicio ? Math.round((Date.now() - S.fz.inicio) / 60000) : previa?.duracion;
+  const dur = S.fz.durManual != null ? S.fz.durManual : S.fz.inicio ? Math.round((Date.now() - S.fz.inicio) / 1000) / 60 : previa?.duracion;
   if (dur) doc.duracion = dur;
   if (S.fz.rutina || previa?.rutina) doc.rutina = S.fz.rutina || previa.rutina;
   $('fz-terminar').disabled = true; $('fz-guardar').disabled = true;
@@ -2542,7 +2542,7 @@ function pintarFzHistorial() {
   $('fz-hist').innerHTML = ord.length ? ord.map(f => {
     const g = S.data.fzSes[f];
     const det = g ? g.ejercicios.map(x => `${esc(x.nombre)} ${fmtSeries(x.series, x.medida, true)}`).join(' · ') : 'Fuerza marcada, sin detalle';
-    return `<div class="act-row" onclick="fzAbrirDia('${f}')" style="cursor:pointer;"><div class="act-ico">💪</div><div class="act-main"><div class="act-l1">${fmtFecha(f)}${g ? ` <em>· ${g.rutina ? esc(g.rutina) + ' · ' : ''}${g.ejercicios.length} ejercicio${g.ejercicios.length === 1 ? '' : 's'}${g.duracion ? ' · ' + g.duracion + ' min' : ''}</em>` : ''}</div><div class="act-l2">${det}</div></div><div class="act-btns"><span style="color:var(--txt3);">›</span></div></div>`;
+    return `<div class="act-row" onclick="fzAbrirDia('${f}')" style="cursor:pointer;"><div class="act-ico">💪</div><div class="act-main"><div class="act-l1">${fmtFecha(f)}${g ? ` <em>· ${g.rutina ? esc(g.rutina) + ' · ' : ''}${g.ejercicios.length} ejercicio${g.ejercicios.length === 1 ? '' : 's'}${g.duracion ? ' · ' + fmtDur(g.duracion) : ''}</em>` : ''}</div><div class="act-l2">${det}</div></div><div class="act-btns"><span style="color:var(--txt3);">›</span></div></div>`;
   }).join('') : '<div class="empty">Aún no hay sesiones de fuerza</div>';
 }
 
