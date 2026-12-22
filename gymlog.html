@@ -19,6 +19,8 @@ if (/[?&]ir=diario\b/.test(location.search)) {
   document.querySelector('link[rel="apple-touch-icon"]').href = 'data:image/png;base64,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';
 }
 </script>
+<script>// Abrir sin cobertura: guarda la app en el móvil (ver sw.js)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('Sin modo sin conexión', e)));</script>
 <script>try { document.documentElement.setAttribute('data-theme', localStorage.getItem('tema') === 'cafe' ? 'cafe' : 'noche'); } catch (e) { document.documentElement.setAttribute('data-theme', 'noche'); }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
@@ -26,7 +28,7 @@ if (/[?&]ir=diario\b/.test(location.search)) {
 <!-- Firebase (misma base de datos que la app anterior) -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, getDocs, deleteDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentSingleTabManager, doc, getDoc, getDocFromCache, setDoc, collection, query, orderBy, getDocs, getDocsFromCache, deleteDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDqaF_dGLlJz0pHKutFutBQF4kpuk_L_Yc",
@@ -40,26 +42,51 @@ const firebaseConfig = {
 let db;
 try {
   const app = initializeApp(firebaseConfig);
-  db = getFirestore(app);
+  // Copia local en el móvil: si no hay cobertura, la app lee lo guardado y las escrituras se suben solas al volver la conexión
+  try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() }) }); }
+  catch (e) { console.warn('Sin caché local', e); db = getFirestore(app); }
   window._fbReady = true;
 } catch (e) {
   window._fbReady = false;
   console.warn('Firebase no disponible', e);
 }
 
-window._fb = {
-  async save(col, id, data) { await setDoc(doc(db, col, id), { ...data, _ts: Date.now() }); },
-  async put(col, id, data) { await setDoc(doc(db, col, id), data); }, // restaurar copia tal cual (conserva _ts)
-  async add(col, data) { const r = await addDoc(collection(db, col), { ...data, _ts: Date.now() }); return r.id; },
-  async get(col, id) { const s = await getDoc(doc(db, col, id)); return s.exists() ? s.data() : null; },
-  async getAll(col, orderField) {
-    const q = orderField ? query(collection(db, col), orderBy(orderField, 'desc')) : collection(db, col);
-    const s = await getDocs(q);
-    return s.docs.map(d => ({ id: d.id, ...d.data() }));
-  },
-  async del(col, id) { await deleteDoc(doc(db, col, id)); },
-  async update(col, id, data) { await updateDoc(doc(db, col, id), data); }
-};
+// Envoltorio de Firebase. Sin cobertura: las lecturas usan la copia del móvil (tras 8 s) y las escrituras
+// se dan por guardadas en el móvil a los 4 s (Firebase las sube sola al volver la conexión), sin error ni duplicados.
+function crearFb(F, db, espEsc = 4000, espLec = 8000) {
+  const ev = (n, d) => window.dispatchEvent(new CustomEvent(n, { detail: d }));
+  const api = { pendientes: 0, desdeCache: false };
+  const escribir = p => {
+    let listo = false; api.pendientes++;
+    const fin = p.then(v => { listo = true; api.pendientes--; if (api.huboPend && !api.pendientes) { api.huboPend = false; ev('fb-sync'); } return v; },
+      e => { listo = true; api.pendientes--; throw e; });
+    const esp = navigator.onLine === false ? 300 : espEsc;
+    return Promise.race([fin, new Promise(r => setTimeout(() => { if (!listo) { api.huboPend = true; ev('fb-pendiente'); fin.catch(e => ev('fb-error', e)); } r('pendiente'); }, esp))]);
+  };
+  const leer = (red, cache) => new Promise((res, rej) => {
+    let hecho = false;
+    if (navigator.onLine === false || api.huboPend) { // sin conexión conocida: directo a la copia del móvil
+      return cache().then(v => { api.desdeCache = true; ev('fb-cache'); res(v); }, () => red().then(res, rej));
+    }
+    const t = setTimeout(() => { if (hecho) return; cache().then(v => { if (hecho) return; hecho = true; api.desdeCache = true; ev('fb-cache'); res(v); }, () => {}); }, espLec);
+    red().then(v => { if (hecho) return; hecho = true; clearTimeout(t); api.desdeCache = false; res(v); },
+      e => { if (hecho) return; clearTimeout(t); cache().then(v => { hecho = true; api.desdeCache = true; ev('fb-cache'); res(v); }, () => { hecho = true; rej(e); }); });
+  });
+  Object.assign(api, {
+    save(col, id, data) { return escribir(F.setDoc(F.doc(db, col, id), { ...data, _ts: Date.now() })); },
+    put(col, id, data) { return escribir(F.setDoc(F.doc(db, col, id), data)); }, // restaurar copia tal cual (conserva _ts)
+    async add(col, data) { const ref = F.doc(F.collection(db, col)); await escribir(F.setDoc(ref, { ...data, _ts: Date.now() })); return ref.id; },
+    get(col, id) { const r = F.doc(db, col, id); return leer(() => F.getDoc(r), () => F.getDocFromCache(r)).then(s => s.exists() ? s.data() : null); },
+    getAll(col, orderField) {
+      const q = orderField ? F.query(F.collection(db, col), F.orderBy(orderField, 'desc')) : F.collection(db, col);
+      return leer(() => F.getDocs(q), () => F.getDocsFromCache(q)).then(s => s.docs.map(d => ({ id: d.id, ...d.data() })));
+    },
+    del(col, id) { return escribir(F.deleteDoc(F.doc(db, col, id))); },
+    update(col, id, data) { return escribir(F.updateDoc(F.doc(db, col, id), data)); }
+  });
+  return api;
+}
+window._fb = crearFb({ doc, getDoc, getDocFromCache, setDoc, collection, query, orderBy, getDocs, getDocsFromCache, deleteDoc, updateDoc }, db);
 window.dispatchEvent(new Event('fb-ready'));
 </script>
 
@@ -1271,6 +1298,12 @@ function kpSiguiente() {
 function conTiempo(promesa, ms = 12000) {
   return Promise.race([promesa, new Promise((_, rej) => setTimeout(() => rej({ code: 'unavailable', message: 'Firebase no ha respondido a tiempo (sin conexión o muy lenta)' }), ms))]);
 }
+// Avisos de conexión (los lanza el envoltorio de Firebase)
+window.addEventListener('fb-pendiente', () => showToast('Sin cobertura: guardado en el móvil. Se subirá solo', '📶'));
+window.addEventListener('fb-sync', () => showToast('Datos subidos a la nube', '☁️'));
+window.addEventListener('fb-error', e => errorFb(e.detail, 'subir a la nube un cambio guardado sin cobertura'));
+window.addEventListener('fb-cache', () => { if (S.avisoCache) return; S.avisoCache = true; showToast('Sin cobertura: viendo los datos guardados en el móvil', '📶'); setTimeout(() => S.avisoCache = false, 60000); });
+window.addEventListener('online', () => { if (window._fb?.huboPend) showToast('Conexión recuperada: subiendo cambios…', '☁️'); });
 function errorFb(e, accion = 'guardar') {
   console.error(e);
   const cod = e?.code || '', msg = e?.message || '';
@@ -3904,6 +3937,8 @@ async function iniciar() {
 document.addEventListener('DOMContentLoaded', () => {
   if (window._fb) iniciar();
   else window.addEventListener('fb-ready', iniciar, { once: true });
+  // Si Firebase no llega a cargar (sin cobertura la primera vez, o muy lenta), se avisa en vez de quedarse en blanco
+  setTimeout(() => { if (!window._fb && $('hoy-error')) $('hoy-error').innerHTML = '<div class="err-box">No consigo conectar con la base de datos (sin cobertura o muy lenta). Cuando tengas conexión, cierra y vuelve a abrir la app.</div>'; }, 15000);
 });
 </script>
 </body>
