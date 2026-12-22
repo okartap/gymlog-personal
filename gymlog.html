@@ -28,6 +28,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <!-- Firebase (misma base de datos que la app anterior) -->
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentSingleTabManager, doc, getDoc, getDocFromCache, setDoc, collection, query, orderBy, getDocs, getDocsFromCache, deleteDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -39,9 +40,10 @@ const firebaseConfig = {
   appId: "1:325849252539:web:3f34efe66f5a516a1a9f9e"
 };
 
-let db;
+let db, auth;
 try {
   const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
   // Copia local en el móvil: si no hay cobertura, la app lee lo guardado y las escrituras se suben solas al volver la conexión
   try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() }) }); }
   catch (e) { console.warn('Sin caché local', e); db = getFirestore(app); }
@@ -87,7 +89,20 @@ function crearFb(F, db, espEsc = 4000, espLec = 8000) {
   return api;
 }
 window._fb = crearFb({ doc, getDoc, getDocFromCache, setDoc, collection, query, orderBy, getDocs, getDocsFromCache, deleteDoc, updateDoc }, db);
-window.dispatchEvent(new Event('fb-ready'));
+// Login: los datos solo se abren con tu usuario (las reglas de Firebase dejan entrar solo a ese usuario).
+// La sesión queda guardada en el móvil: solo se pide la primera vez o tras «Cerrar sesión».
+window._auth = {
+  entrar: (email, clave) => signInWithEmailAndPassword(auth, email.trim(), clave),
+  salir: () => signOut(auth).then(() => location.reload()),
+  recordar: email => sendPasswordResetEmail(auth, email.trim()),
+  usuario: () => auth?.currentUser?.email || ''
+};
+let listo = false;
+if (auth) onAuthStateChanged(auth, u => {
+  const l = document.getElementById('login');
+  if (u) { if (l) l.style.display = 'none'; if (!listo) { listo = true; window.dispatchEvent(new Event('fb-ready')); } }
+  else if (l) l.style.display = 'flex'; else window.addEventListener('DOMContentLoaded', () => document.getElementById('login').style.display = 'flex', { once: true });
+});
 </script>
 
 <style>
@@ -595,6 +610,18 @@ body.rl-on { overflow:hidden; }
 </style>
 </head>
 <body>
+<div id="login" style="display:none; position:fixed; inset:0; z-index:500; background:var(--bg); align-items:center; justify-content:center; padding:24px;">
+  <form onsubmit="loginEntrar(event)" style="width:100%; max-width:340px; text-align:center;">
+    <div style="font-size:44px;">💪</div>
+    <div class="page-title" style="margin:6px 0 4px;">Entreno</div>
+    <div class="hoy-tiny" style="margin-bottom:18px;">Entra con tu usuario. Solo se pide una vez en cada móvil.</div>
+    <input class="inp" id="login-email" type="email" autocomplete="username" placeholder="Correo" style="width:100%; margin-bottom:10px;" required>
+    <input class="inp" id="login-clave" type="password" autocomplete="current-password" placeholder="Contraseña" style="width:100%; margin-bottom:12px;" required>
+    <div id="login-err" style="color:#e5484d; font-size:13px; min-height:18px; margin-bottom:8px;"></div>
+    <button class="btn btn-primary" id="login-btn" type="submit" style="width:100%;">Entrar</button>
+    <button type="button" onclick="loginRecordar()" style="margin-top:14px; background:none; border:none; color:var(--txt3); font-size:12px; text-decoration:underline; cursor:pointer;">He olvidado la contraseña</button>
+  </form>
+</div>
 <div id="app">
 
   <!-- ══════════ HOY ══════════ -->
@@ -923,6 +950,11 @@ body.rl-on { overflow:hidden; }
         <div class="page-title">Ajustes</div>
         <div class="page-sub">Apariencia · objetivos · copias</div>
       </div>
+    </div>
+    <div class="sec-label">🔐 Sesión</div>
+    <div class="card" style="padding:14px 16px; text-align:center;">
+      <div class="hoy-tiny" id="aj-usuario" style="margin-bottom:8px;"></div>
+      <button class="btn btn-ghost" onclick="if (confirm('¿Cerrar sesión en este móvil? Tendrás que volver a entrar con tu correo y contraseña.')) window._auth.salir()">Cerrar sesión</button>
     </div>
     <div class="sec-label">🎨 Apariencia</div>
     <div class="card" style="padding:16px;">
@@ -1304,6 +1336,22 @@ window.addEventListener('fb-sync', () => showToast('Datos subidos a la nube', '�
 window.addEventListener('fb-error', e => errorFb(e.detail, 'subir a la nube un cambio guardado sin cobertura'));
 window.addEventListener('fb-cache', () => { if (S.avisoCache) return; S.avisoCache = true; showToast('Sin cobertura: viendo los datos guardados en el móvil', '📶'); setTimeout(() => S.avisoCache = false, 60000); });
 window.addEventListener('online', () => { if (window._fb?.huboPend) showToast('Conexión recuperada: subiendo cambios…', '☁️'); });
+async function loginEntrar(ev) {
+  ev.preventDefault();
+  const b = $('login-btn'); b.disabled = true; $('login-err').textContent = '';
+  try { await window._auth.entrar($('login-email').value, $('login-clave').value); }
+  catch (e) {
+    const c = e?.code || '';
+    $('login-err').textContent = /invalid-credential|wrong-password|user-not-found|invalid-email/.test(c) ? 'Correo o contraseña incorrectos.' : /too-many/.test(c) ? 'Demasiados intentos. Espera unos minutos.' : /network/.test(c) ? 'Sin conexión. Inténtalo cuando tengas cobertura.' : 'No se ha podido entrar (' + (c || 'error') + ').';
+  }
+  b.disabled = false;
+}
+async function loginRecordar() {
+  const em = $('login-email').value.trim();
+  if (!em) { $('login-err').textContent = 'Escribe primero tu correo.'; return; }
+  try { await window._auth.recordar(em); $('login-err').textContent = 'Te he enviado un correo para cambiar la contraseña.'; }
+  catch (e) { $('login-err').textContent = 'No se ha podido enviar el correo (' + (e?.code || 'error') + ').'; }
+}
 function errorFb(e, accion = 'guardar') {
   console.error(e);
   const cod = e?.code || '', msg = e?.message || '';
@@ -1684,6 +1732,7 @@ function renderRecientes() {
 // Ajustes: objetivos actuales (se editan en su sitio de siempre)
 function renderAjustes() {
   aplicarTema();
+  if ($('aj-usuario')) $('aj-usuario').textContent = window._auth?.usuario() ? 'Has entrado como ' + window._auth.usuario() : '';
   const fila = (txt, val, accion) => `<div class="row-item" style="flex-direction:row; justify-content:space-between;"><span>${txt}</span><span style="color:var(--txt2)">${val}${accion ? ` <button class="hoy-link" onclick="${accion}">Editar</button>` : ''}</span></div>`;
   $('aj-objetivos').innerHTML = [
     fila('Peso objetivo', `${fmtKg(S.objPeso)} kg · ${fmtFechaAnio(S.objFecha)}`, "abrirObjetivo()"),
