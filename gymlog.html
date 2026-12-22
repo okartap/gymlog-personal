@@ -49,6 +49,7 @@ try {
 
 window._fb = {
   async save(col, id, data) { await setDoc(doc(db, col, id), { ...data, _ts: Date.now() }); },
+  async put(col, id, data) { await setDoc(doc(db, col, id), data); }, // restaurar copia tal cual (conserva _ts)
   async add(col, data) { const r = await addDoc(collection(db, col), { ...data, _ts: Date.now() }); return r.id; },
   async get(col, id) { const s = await getDoc(doc(db, col, id)); return s.exists() ? s.data() : null; },
   async getAll(col, orderField) {
@@ -3292,14 +3293,35 @@ function datosCopia() {
     'Pasos': Object.entries(d.pasos).sort().map(([f, p]) => ({ 'Fecha': f, 'Pasos': p })),
     'Calorías': Object.entries(d.kcal).sort().map(([f, k]) => ({ 'Fecha': f, 'Kcal gastadas': v(k.g), 'Kcal consumidas': v(k.c), 'Balance (gastadas − consumidas)': k.g != null && k.c != null ? k.g - k.c : '' })),
     'Cerveza': [...d.cerv].sort().map(f => ({ 'Fecha': f, 'Bebió cerveza': 'Sí' })),
-    'Fuerza': Object.keys(d.fzSes || {}).sort().flatMap(f => d.fzSes[f].ejercicios.flatMap(x => x.series.map((y, j) => ({
-      'Fecha': f, 'Ejercicio': x.nombre, 'Tipo': EJ_TIPO[x.tipo] || '', 'Serie': j + 1, [x.medida === 'seg' ? 'Segundos' : 'Repeticiones']: y.r, 'Kg': v(y.kg)
-    }))))
+    'Fuerza': Object.keys(d.fzSes || {}).sort().flatMap(f => { const g = d.fzSes[f]; return g.ejercicios.flatMap(x => x.series.map((y, j) => ({
+      'Fecha': f, 'Rutina': v(g.rutina), 'Duración (h:mm:ss)': g.duracion ? fmtDur(g.duracion) : '', 'Ejercicio': x.nombre, 'Tipo': EJ_TIPO[x.tipo] || '', 'Medida': x.medida === 'seg' ? 'Segundos' : 'Repeticiones',
+      'Serie': j + 1, 'Lado': y.lado === 'i' ? 'Izq' : y.lado === 'd' ? 'Dcha' : '', 'Reps / segundos': v(y.r), 'Kg': v(y.kg), 'Próxima vez': j === 0 && x.marca ? (typeof x.marca === 'object' ? JSON.stringify(x.marca) : x.marca) : ''
+    }))); }),
+    'Diario': Object.entries(d.cont || {}).sort().map(([f, c]) => ({ 'Fecha': f, 'Flexiones': v(c.flex), 'Sentadillas': v(c.sent) })),
+    'Ejercicios': [...(d.ejercicios || [])].sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '')).map(e => ({
+      'Nombre': e.nombre, 'Tipo': EJ_TIPO[e.tipo] || '', 'Medida': e.medida === 'seg' ? 'Segundos' : 'Repeticiones', 'Descanso (s)': v(e.descanso), 'Por lado': esLado(e) ? 'Sí' : '', 'Activo': e.activo === false ? 'No' : 'Sí', 'Nota': v(e.nota)
+    }))
   };
 }
-function descargarCopia() {
+// Copia completa: además de las hojas legibles, una hoja «Copia completa» con cada documento tal cual (sirve para restaurarlo todo)
+const COPIA_COLS = ['actividades', 'cardios', 'pesos', 'composicion', 'pasos_dia', 'checkins', 'config', 'cerveza_dia', 'kcal_dia', 'ejercicios', 'fuerza_sesiones', 'ejercicio_dia'];
+const COPIA_HOJA = 'Copia completa', COPIA_TROZO = 30000;
+async function filasCopiaCompleta() {
+  const filas = [];
+  for (const col of COPIA_COLS) {
+    const docs = await conTiempo(window._fb.getAll(col), 20000);
+    docs.forEach(({ id, ...dat }) => { const j = JSON.stringify(dat), f = { 'Colección': col, 'Id': id }; for (let k = 0; k * COPIA_TROZO < j.length; k++) f['Datos' + (k ? ' ' + (k + 1) : '')] = j.slice(k * COPIA_TROZO, (k + 1) * COPIA_TROZO); filas.push(f); });
+  }
+  return filas;
+}
+async function descargarCopia() {
   try {
     const hojas = datosCopia(), nombre = `gymlog-copia-${hoyStr()}`;
+    try {
+      const cfg = await conTiempo(window._fb.getAll('config'), 20000);
+      hojas['Objetivos'] = cfg.map(({ id, _ts, ...x }) => ({ 'Clave': id, 'Valor': JSON.stringify(x) }));
+      hojas[COPIA_HOJA] = await filasCopiaCompleta();
+    } catch (e) { console.warn('Copia completa no disponible', e); showToast('Sin conexión: la copia no incluye la hoja para restaurar todo', '⚠️'); }
     if (window.XLSX) {
       const wb = XLSX.utils.book_new();
       Object.entries(hojas).forEach(([n, filas]) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas.length ? filas : [{ 'Sin datos': '' }]), n));
@@ -3328,15 +3350,28 @@ function fechaImport(v) {
 }
 function prepararImport(wb) {
   const hoja = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: null }) : [];
-  const claveAct = (f, tipo, dur) => `${f}|${tipo}|${Math.round((dur || 0) * 60)}`;
-  const existentes = new Set(S.data.acts.map(a => claveAct(a.fecha, a.tipo, a.duracion)));
-  const P = { acts: [], pesos: [], comp: [], pasos: [], cerv: [], kcal: [], saltados: 0, errores: [] };
+  // Una caminata solo se considera repetida si coinciden fecha, tipo, duración, km y kcal (antes bastaba la duración)
+  const claveAct = (f, tipo, dur, km, kcal) => `${f}|${tipo}|${Math.round((dur || 0) * 60)}|${km == null ? '' : Math.round(km * 100)}|${kcal == null ? '' : Math.round(kcal)}`;
+  const existentes = new Set(S.data.acts.map(a => claveAct(a.fecha, a.tipo, a.duracion, a.distancia, a.calorias)));
+  const P = { acts: [], pesos: [], comp: [], pasos: [], cerv: [], kcal: [], fz: [], cont: [], ejs: [], raw: [], saltados: 0, errores: [] };
+  // 1) Copia completa de la app: se restaura documento a documento (solo los que no existan ya)
+  const completa = hoja(COPIA_HOJA);
+  if (completa.length && completa[0]['Colección']) {
+    completa.forEach((r, i) => {
+      const col = String(r['Colección'] || ''), id = String(r['Id'] || '');
+      if (!COPIA_COLS.includes(col) || !id) { P.errores.push(`${COPIA_HOJA}, fila ${i + 2}: no válida`); return; }
+      let j = '', k = 1; while (r['Datos' + (k > 1 ? ' ' + k : '')] != null) { j += r['Datos' + (k > 1 ? ' ' + k : '')]; k++; }
+      try { P.raw.push({ col, id, data: JSON.parse(j) }); } catch (e) { P.errores.push(`${COPIA_HOJA}, fila ${i + 2}: datos dañados`); }
+    });
+    P.completa = true;
+    return P;
+  }
   hoja('Actividades').forEach((r, i) => {
     const fecha = fechaImport(r['Fecha']), dur = num(r['Duración (min)']);
     const t = String(r['Tipo'] || '').toLowerCase();
     const tipo = t.includes('bici') ? 'bici' : t.includes('fuerza') ? 'fuerza' : t.includes('el') && t.includes('ptica') ? 'eliptica' : t.includes('correr') ? 'correr' : 'caminar';
     if (!fecha || (tipo !== 'fuerza' && (!dur || dur <= 0))) { P.errores.push(`Actividades, fila ${i + 2}: falta fecha o duración`); return; }
-    const k = claveAct(fecha, tipo, dur);
+    const k = claveAct(fecha, tipo, dur, num(r['Distancia (km)']), num(r['Calorías']));
     if (existentes.has(k)) { P.saltados++; return; }
     existentes.add(k);
     if (tipo === 'fuerza') { P.acts.push({ fecha, tipo }); return; }
@@ -3380,8 +3415,49 @@ function prepararImport(wb) {
     if (S.data.cerv.has(fecha)) { P.saltados++; return; }
     P.cerv.push({ fecha, cerveza: true });
   });
+  // Fuerza: una sesión por fecha (si esa fecha ya tiene sesión, se salta). Los ejercicios se buscan por nombre.
+  const fzFilas = {};
+  hoja('Fuerza').forEach((r, i) => {
+    const fecha = fechaImport(r['Fecha']), nombre = r['Ejercicio'] ? String(r['Ejercicio']).trim() : '';
+    if (!fecha || !nombre) { P.errores.push(`Fuerza, fila ${i + 2}: falta fecha o ejercicio`); return; }
+    (fzFilas[fecha] = fzFilas[fecha] || []).push(r);
+  });
+  Object.entries(fzFilas).forEach(([fecha, filas]) => {
+    if (S.data.fzSes[fecha]) { P.saltados++; return; }
+    const ejs = [], dur = String(filas[0]['Duración (h:mm:ss)'] || '').match(/^(\d+):(\d{2}):(\d{2})$/);
+    filas.forEach(r => {
+      const nombre = String(r['Ejercicio']).trim(), seg = /seg/i.test(r['Medida'] || '') || r['Segundos'] != null;
+      let x = ejs.find(e => e.nombre === nombre);
+      if (!x) { const t = Object.keys(EJ_TIPO).find(k => EJ_TIPO[k] === r['Tipo']) || 'maquina'; x = { nombre, tipo: t, medida: seg ? 'seg' : 'reps', series: [] }; ejs.push(x);
+        const mk = r['Próxima vez']; if (mk) { try { x.marca = /^\{/.test(mk) ? JSON.parse(mk) : String(mk); } catch (e) {} } }
+      const y = { r: num(r['Reps / segundos'] ?? r['Repeticiones'] ?? r['Segundos']) || 0, kg: num(r['Kg']) || 0, hecho: true };
+      if (/^izq/i.test(r['Lado'] || '')) y.lado = 'i'; else if (/^dch/i.test(r['Lado'] || '')) y.lado = 'd';
+      x.series.push(y);
+    });
+    const ses = { fecha, ejercicios: ejs };
+    if (filas[0]['Rutina']) ses.rutina = String(filas[0]['Rutina']);
+    if (dur) ses.duracion = (+dur[1] * 3600 + +dur[2] * 60 + +dur[3]) / 60;
+    P.fz.push(ses);
+  });
+  hoja('Diario').forEach((r, i) => {
+    const fecha = fechaImport(r['Fecha']), fl = num(r['Flexiones']), se = num(r['Sentadillas']);
+    if (!fecha || (fl == null && se == null)) { P.errores.push(`Diario, fila ${i + 2}: dato no válido`); return; }
+    if (S.data.cont?.[fecha]) { P.saltados++; return; }
+    P.cont.push({ fecha, flex: fl || 0, sent: se || 0 });
+  });
+  const ejNombres = new Set((S.data.ejercicios || []).map(e => (e.nombre || '').toLowerCase()));
+  hoja('Ejercicios').forEach((r, i) => {
+    const nombre = r['Nombre'] ? String(r['Nombre']).trim() : '';
+    if (!nombre) return;
+    if (ejNombres.has(nombre.toLowerCase())) { P.saltados++; return; }
+    ejNombres.add(nombre.toLowerCase());
+    const e = { nombre, tipo: Object.keys(EJ_TIPO).find(k => EJ_TIPO[k] === r['Tipo']) || 'maquina', medida: /seg/i.test(r['Medida'] || '') ? 'seg' : 'reps', descanso: num(r['Descanso (s)']) || 90, nota: r['Nota'] ? String(r['Nota']) : '', activo: r['Activo'] !== 'No' };
+    if (r['Por lado'] === 'Sí') e.lado = true;
+    P.ejs.push(e);
+  });
   return P;
 }
+function nImport(P) { return P.acts.length + P.pesos.length + P.comp.length + P.pasos.length + P.cerv.length + P.kcal.length + P.fz.length + P.cont.length + P.ejs.length + P.raw.length; }
 function resumenImport(P) {
   const L = [];
   if (P.acts.length) { const f = P.acts.map(a => a.fecha).sort(); L.push(`🚶 <strong>${P.acts.length}</strong> entrenos (del ${fmtFecha(f[0])} al ${fmtFecha(f[f.length - 1])})`); }
@@ -3390,6 +3466,10 @@ function resumenImport(P) {
   if (P.pasos.length) L.push(`👟 <strong>${P.pasos.length}</strong> días de pasos`);
   if (P.kcal.length) L.push(`🔥 <strong>${P.kcal.length}</strong> días de calorías`);
   if (P.cerv.length) L.push(`🍺 <strong>${P.cerv.length}</strong> días con cerveza`);
+  if (P.fz.length) L.push(`💪 <strong>${P.fz.length}</strong> sesiones de fuerza`);
+  if (P.cont.length) L.push(`📅 <strong>${P.cont.length}</strong> días del Diario`);
+  if (P.ejs.length) L.push(`🏋️ <strong>${P.ejs.length}</strong> ejercicios nuevos para tu lista`);
+  if (P.completa) L.push(`🗂️ Copia completa: <strong>${P.raw.length}</strong> registros por restaurar${P.yaN ? ` · ${P.yaN} ya los tienes y no se tocan` : ''}`);
   if (P.saltados) L.push(`⏭️ ${P.saltados} ya existían y se saltan`);
   if (P.acts.length) {
     const f = P.acts.map(x => x.fecha).sort(), ini = f[0], fin = f[f.length - 1];
@@ -3407,8 +3487,13 @@ async function leerImport(input) {
     if (!window.XLSX) throw new Error('No se ha cargado la librería de Excel. Comprueba tu conexión.');
     const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
     const P = prepararImport(wb);
+    if (P.completa) { // qué documentos existen ya, para no pisarlos
+      P.ya = new Set();
+      for (const col of [...new Set(P.raw.map(x => x.col))]) (await conTiempo(window._fb.getAll(col), 20000)).forEach(d => P.ya.add(col + '/' + d.id));
+      const antes = P.raw.length; P.raw = P.raw.filter(x => !P.ya.has(x.col + '/' + x.id)); P.yaN = antes - P.raw.length;
+    }
     $('imp-resumen').innerHTML = resumenImport(P);
-    if (P.acts.length + P.pesos.length + P.comp.length + P.pasos.length + P.cerv.length + P.kcal.length) { S.importPend = P; $('imp-confirmar').style.display = 'block'; }
+    if (nImport(P)) { S.importPend = P; $('imp-confirmar').style.display = 'block'; }
   } catch (e) { console.error(e); $('imp-resumen').textContent = 'No he podido leer el archivo: ' + e.message; }
   input.value = '';
 }
@@ -3423,8 +3508,21 @@ async function confirmarImport() {
       ...P.comp.map(d => () => window._fb.save('composicion', d.fecha, d)),
       ...P.pasos.map(d => () => window._fb.save('pasos_dia', d.fecha, d)),
       ...P.cerv.map(d => () => window._fb.save('cerveza_dia', d.fecha, d)),
-      ...P.kcal.map(d => () => window._fb.save('kcal_dia', d.fecha, d))
+      ...P.kcal.map(d => () => window._fb.save('kcal_dia', d.fecha, d)),
+      ...P.cont.map(d => () => window._fb.save('ejercicio_dia', d.fecha, d)),
+      ...P.raw.map(x => () => window._fb.put(x.col, x.id, x.data))
     ];
+    // Fuerza: primero los ejercicios que falten (por nombre) y luego las sesiones apuntando a ellos
+    if (P.ejs.length || P.fz.length) {
+      for (const e of P.ejs) await window._fb.add('ejercicios', e);
+      const lista = await window._fb.getAll('ejercicios'), idDe = {};
+      lista.forEach(e => idDe[(e.nombre || '').toLowerCase()] = e.id);
+      for (const ses of P.fz) for (const x of ses.ejercicios) {
+        if (!idDe[x.nombre.toLowerCase()]) idDe[x.nombre.toLowerCase()] = await window._fb.add('ejercicios', { nombre: x.nombre, tipo: x.tipo, medida: x.medida, descanso: 90, nota: '', activo: true });
+        x.ej = idDe[x.nombre.toLowerCase()];
+      }
+      P.fz.forEach(ses => tareas.push(() => window._fb.save('fuerza_sesiones', ses.fecha, ses)));
+    }
     for (let i = 0; i < tareas.length; i += 10) await Promise.all(tareas.slice(i, i + 10).map(t => t()));
     S.importPend = null;
     $('imp-confirmar').style.display = 'none';
