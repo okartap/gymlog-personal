@@ -552,6 +552,16 @@ span.fz-foto { background:var(--bg3); cursor:default; }
 .fz-foto img { width:100%; height:100%; object-fit:cover; }
 .fz-ej-tit { flex:1; text-align:left; display:flex; flex-direction:column; gap:2px; align-items:flex-start; }
 .fz-ej-tit b { color:var(--ink); font-size:14px; font-weight:600; }
+.rs-ban { background:var(--bg3); border-radius:12px; padding:10px; text-align:center; margin-bottom:10px; }
+.rs-ban.toca { box-shadow:inset 0 0 0 2px #5bb8f0; cursor:pointer; } .rs-ban.miss { box-shadow:inset 0 0 0 2px #e0a43a; cursor:pointer; }
+.rs-ban b { display:block; font-size:16px; font-weight:600; color:var(--txt); } .rs-ban span { font-size:12px; color:var(--txt3); }
+.rs-sem { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.rs-sem button { background:var(--bg3); border:none; border-radius:10px; padding:6px 0; font-family:inherit; color:var(--txt); cursor:pointer; }
+.rs-sem button b { display:block; font-size:13px; } .rs-sem button span { font-size:10.5px; color:var(--txt3); }
+.rs-sem button.off { opacity:.45; cursor:default; } .rs-sem button.ok { box-shadow:inset 0 0 0 1.5px #2fb36b; } .rs-sem button.miss { box-shadow:inset 0 0 0 1.5px #e0a43a; }
+.rs-sem button.next { background:#5bb8f0; } .rs-sem button.next b, .rs-sem button.next span { color:#0c2233; } .rs-sem button.dia { outline:2px solid var(--txt2); outline-offset:-2px; }
+.rs-ley { display:flex; justify-content:center; gap:12px; font-size:10px; color:var(--txt3); margin-top:8px; }
+.rs-ley i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:3px; vertical-align:0; } .rs-ley i.ok { box-shadow:inset 0 0 0 1.5px #2fb36b; } .rs-ley i.miss { box-shadow:inset 0 0 0 1.5px #e0a43a; } .rs-ley i.next { background:#5bb8f0; }
 .fz-chips2 { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:6px; }
 .fz-nota2 { font-size:11px; color:var(--txt3); text-align:left; }
 .fz-t { display:grid; grid-template-columns:32px 1fr 62px 54px 36px; gap:6px; align-items:center; margin-bottom:5px; }
@@ -898,7 +908,9 @@ body.rl-on { overflow:hidden; }
       </div>
       <div class="card">
         <div class="dv-hd"><span>📋 <b>Rutina</b></span><span class="dv-est" id="fz-rut-sug"></span></div>
-        <div class="fz-chips" id="fz-rutinas"></div>
+        <div class="rs-ban" id="fz-rut-ban"></div>
+        <div class="rs-sem" id="fz-rutinas"></div>
+        <div class="rs-ley"><span><i class="ok"></i>hecha</span><span><i class="miss"></i>saltada</span><span><i class="next"></i>la próxima</span></div>
       </div>
       <div id="fz-sesion"></div>
       <div class="sec-label">🏃 Cardio final</div>
@@ -2341,9 +2353,7 @@ function pintarSesion() {
   $('fz-add').innerHTML = libres.map(e => `<button onclick="fzAnadir('${e.id}')">＋ ${esc(e.nombre)}</button>`).join('')
     + sug.map((x, k) => `<button onclick="ejCrearSugerido(${k})">＋ ${x[0]}</button>`).join('')
     + `<button class="nuevo" onclick="ejAbrir()">＋ Nuevo ejercicio…</button>`;
-  const dSem = parseISO(f).getDay(), rSug = RUTINAS.find(r => r.dia === dSem);
-  $('fz-rut-sug').textContent = rSug ? `toca ${rSug.nombre}` : 'este día no toca fuerza';
-  $('fz-rutinas').innerHTML = RUTINAS.map(r => `<button class="${rSug?.id === r.id ? 'on' : ''}" onclick="fzResumenRutina('${r.id}')">${r.nombre} · ${DIAS_SEM[r.dia]}</button>`).join('');
+  pintarSemanaRutinas(f);
   $('fz-st-tit').textContent = (S.fz.rutina ? S.fz.rutina + ' · ' : '') + fmtFecha(f);
   $('fz-terminar').textContent = guardada && !S.fz.sucio ? 'Guardada' : 'Terminar';
   $('fz-cancelar').style.display = S.fz.sucio || S.fz.inicio ? '' : 'none';
@@ -2528,6 +2538,48 @@ function fzQuitar(i) {
 // Carga los ejercicios de una rutina: crea en tu lista los que falten y no repite los ya añadidos.
 // Las 2 primeras veces de cada ejercicio entra con 2 series (aprendizaje); después, las series de la rutina con lo de la última vez.
 // Resumen de la rutina antes de empezar: ejercicios, series × reps, descanso y kg de la última vez
+// Semana de rutinas: aviso del día arriba y L–D debajo. Verde = hecha esa semana (sea el día que sea),
+// ámbar = su día ya pasó sin hacerla, azul = la próxima. El recuadro claro marca el día que estás viendo.
+const DIAS_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+function estadoSemanaRutinas(f) {
+  const hoy = hoyStr(), lun = lunesDe(f), dom = addDias(lun, 6);
+  const hechas = new Set(Object.keys(S.data.fzSes).filter(x => x >= lun && x <= dom).map(x => S.data.fzSes[x].rutina).filter(Boolean));
+  const dias = Array.from({ length: 7 }, (_, k) => {
+    const fecha = addDias(lun, k), r = RUTINAS.find(x => x.dia === parseISO(fecha).getDay());
+    return { fecha, r, ok: !!r && hechas.has(r.nombre), miss: !!r && !hechas.has(r.nombre) && fecha < hoy };
+  });
+  const base = f > hoy ? f : hoy; // la próxima se busca desde hoy (o desde el día que miras, si es futuro)
+  let next = dias.find(d => d.r && !d.ok && d.fecha > base) || null;
+  if (!next) { // la semana siguiente empieza por la primera rutina
+    const r = [...RUTINAS].sort((a, b) => ((a.dia + 6) % 7) - ((b.dia + 6) % 7))[0];
+    next = { r, fecha: addDias(addDias(lun, 7), (r.dia + 6) % 7), fuera: true };
+  }
+  return { dias, next, hoy };
+}
+function pintarSemanaRutinas(f) {
+  const { dias, next, hoy } = estadoSemanaRutinas(f), dF = dias.find(d => d.fecha === f), rHoy = dF.r;
+  const nomDia = x => x === hoy ? 'hoy' : x === addDias(hoy, 1) ? 'mañana' : x === addDias(hoy, -1) ? 'ayer' : '';
+  const titDia = (nomDia(f) ? nomDia(f).charAt(0).toUpperCase() + nomDia(f).slice(1) + ' ' : '') + DIAS_LARGO[parseISO(f).getDay()] + (nomDia(f) ? '' : ' ' + fmtFecha(f));
+  const cuando = x => [nomDia(x), DIAS_LARGO[parseISO(x).getDay()]].filter(Boolean).join(' ');
+  const saltada = dias.filter(d => d.miss && d.fecha < f).pop();
+  const ban = $('fz-rut-ban');
+  if (rHoy) {
+    ban.className = 'rs-ban toca'; ban.onclick = () => fzResumenRutina(rHoy.id);
+    ban.innerHTML = `<b>${titDia}: ${rHoy.nombre}</b><span>${dF.ok ? 'Hecha esta semana · toca para verla de nuevo' : `${rHoy.items.length} ejercicios · toca para ver el resumen y empezar`}</span>`;
+  } else if (saltada && f >= hoy) {
+    ban.className = 'rs-ban miss'; ban.onclick = () => fzResumenRutina(saltada.r.id);
+    ban.innerHTML = `<b>${titDia}: descanso</b><span>Te saltaste ${saltada.r.nombre} el ${DIAS_LARGO[parseISO(saltada.fecha).getDay()]} · toca para hacerla</span>`;
+  } else {
+    ban.className = 'rs-ban'; ban.onclick = null;
+    ban.innerHTML = `<b>${titDia}: descanso</b><span>Próxima: ${next.r.nombre}, ${cuando(next.fecha)}</span>`;
+  }
+  $('fz-rut-sug').textContent = '';
+  $('fz-rutinas').innerHTML = dias.map(d => {
+    const c = [!d.r ? 'off' : d.ok ? 'ok' : d.miss ? 'miss' : '', !next.fuera && d.r && next.fecha === d.fecha ? 'next' : '', d.fecha === f ? 'dia' : ''].filter(Boolean).join(' ');
+    const et = d.r ? d.r.nombre.replace('Superior', 'Sup').replace('Inferior', 'Inf') : '—';
+    return `<button class="${c}" ${d.r ? `onclick="fzResumenRutina('${d.r.id}')"` : 'disabled'}><b>${DIAS_SEM[parseISO(d.fecha).getDay()]}</b><span>${et}</span></button>`;
+  }).join('');
+}
 function fzResumenRutina(rid) {
   if (S.kp) cerrarTeclado();
   const R = RUTINAS.find(r => r.id === rid); if (!R) return;
