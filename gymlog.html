@@ -3062,8 +3062,9 @@ function planPeso() {
 }
 // Gasto energético real (TDEE dinámico): compara tendencia real de peso vs. kcal consumidas
 // en una ventana de 21 días, para corregir el error del reloj. Necesita al menos 14 días con
-// peso y 10 con kcal consumidas registradas en la ventana para dar un número fiable.
-const TDEE_DIAS = 21, TDEE_MIN_PESO = 14, TDEE_MIN_KCAL = 10;
+// peso y 15 con kcal consumidas (si faltan días, suelen ser los de comer más y el gasto saldría bajo).
+// El objetivo de kcal nunca baja de KCAL_SUELO: si el plan lo exige, se avisa con una fecha realista.
+const TDEE_DIAS = 21, TDEE_MIN_PESO = 14, TDEE_MIN_KCAL = 15, KCAL_SUELO = 1600;
 function calcTDEE() {
   const hoy = hoyStr(), desde = addDias(hoy, -TDEE_DIAS), hasta = addDias(hoy, -1);
   const pesosV = S.data.pesos.filter(p => p.fecha >= desde && p.fecha <= hasta);
@@ -3081,10 +3082,17 @@ function calcTDEE() {
   const bajada = -(sxy / sxx) * 7; // kg/semana reales (positivo = bajando)
   const avgC = sumaC / nC, avgG = nG ? sumaG / nG : null;
   const real = avgC + bajada * 7700 / 7; // kcal/día reales
-  let objetivoKcal = null;
+  let objetivoKcal = null, limitado = false, fechaReal = null;
   const P = planPeso();
-  if (P && P.faltan > 0) objetivoKcal = real - P.ritmoNec * 7700 / 7;
-  return { calibrando: false, real, reloj: avgG, objetivoKcal, bajada, avgC, diasPeso: pesosV.length, diasKcal: nC };
+  if (P && P.faltan > 0) {
+    objetivoKcal = real - P.ritmoNec * 7700 / 7;
+    if (objetivoKcal < KCAL_SUELO) { // el plan pide comer demasiado poco: se queda en el mínimo y se calcula cuándo llegarías
+      objetivoKcal = KCAL_SUELO; limitado = true;
+      const deficit = real - KCAL_SUELO;
+      if (deficit > 0) fechaReal = addDias(hoy, Math.ceil(P.faltan * 7700 / deficit));
+    }
+  }
+  return { calibrando: false, real, reloj: avgG, objetivoKcal, limitado, fechaReal, bajada, avgC, diasPeso: pesosV.length, diasKcal: nC };
 }
 function tdeeTexto(T, corto) {
   if (!T) return '';
@@ -3096,13 +3104,14 @@ function tdeeTexto(T, corto) {
   const relojTxt = T.reloj != null ? ` (reloj: ${fmtN(T.reloj)} kcal${diffReloj != null ? ', ' + (diffReloj >= 0 ? '+' : '') + fmtN(diffReloj) : ''})` : '';
   if (corto) {
     let t = `Gasto real: ${fmtN(T.real)} kcal${relojTxt}`;
-    if (T.objetivoKcal != null) t += ` · Objetivo hoy: ${fmtN(T.objetivoKcal)} kcal`;
+    if (T.objetivoKcal != null) t += ` · Objetivo hoy: ${fmtN(T.objetivoKcal)} kcal${T.limitado ? ' (mínimo)' : ''}`;
     return t;
   }
   const L = [`<div style="font-weight:600;">🔥 Gasto energético real (${TDEE_DIAS} días)</div>`];
   L.push(`<div style="font-family:'DM Mono',monospace; font-size:20px; margin-top:4px;">${fmtN(T.real)} kcal/día</div>`);
   if (T.reloj != null) L.push(`<div class="hoy-tiny">Reloj dice: ${fmtN(T.reloj)} kcal/día${diffReloj != null ? ` (${diffReloj >= 0 ? '+' : ''}${fmtN(diffReloj)})` : ''}</div>`);
-  if (T.objetivoKcal != null) L.push(`<div class="hoy-tiny" style="margin-top:6px;">Para llegar a ${fmtKg(S.objPeso)} kg el ${fmtFechaAnio(S.objFecha)}:<br>→ come ${fmtN(T.objetivoKcal)} kcal/día</div>`);
+  if (T.objetivoKcal != null && !T.limitado) L.push(`<div class="hoy-tiny" style="margin-top:6px;">Para llegar a ${fmtKg(S.objPeso)} kg el ${fmtFechaAnio(S.objFecha)}:<br>→ come ${fmtN(T.objetivoKcal)} kcal/día</div>`);
+  if (T.limitado) L.push(`<div class="hoy-tiny" style="margin-top:6px; color:#e0a43a;">⚠️ Llegar a ${fmtKg(S.objPeso)} kg el ${fmtFechaAnio(S.objFecha)} exigiría comer menos de ${fmtN(KCAL_SUELO)} kcal.<br>→ come ${fmtN(KCAL_SUELO)} kcal/día${T.fechaReal ? `: llegarías hacia el ${fmtFechaAnio(T.fechaReal)}` : ''}</div>`);
   return `<div class="tdee-box">${L.join('')}</div>`;
 }
 function planEn(P, f) {
@@ -3932,7 +3941,7 @@ function generarResumen() {
   { const T = calcTDEE();
     if (T.calibrando) L.push(`GASTO REAL ESTIMADO: calibrando (peso ${T.diasPeso}/${TDEE_MIN_PESO} días · calorías ${T.diasKcal}/${TDEE_MIN_KCAL} días)`);
     else { L.push(`GASTO REAL ESTIMADO: ${fmtN(T.real)} kcal/día` + (T.reloj != null ? ` (reloj: ${fmtN(T.reloj)})` : ''));
-      if (T.objetivoKcal != null) L.push(`OBJETIVO KCAL SUGERIDO: ${fmtN(T.objetivoKcal)} kcal/día`); } }
+      if (T.objetivoKcal != null) L.push(`OBJETIVO KCAL SUGERIDO: ${fmtN(T.objetivoKcal)} kcal/día` + (T.limitado ? ` (mínimo de seguridad; la fecha objetivo exigiría menos${T.fechaReal ? `; a este ritmo llegaría hacia ${T.fechaReal}` : ''})` : '')); } }
   const c = S.data.comp[0], c2 = S.data.comp[1];
   if (c) L.push(`COMPOSICIÓN (${c.fecha}): grasa ${c.grasa_pct ?? 'sin datos'} % · músculo ${c.musculo_pct ?? 'sin datos'} %` + (c2 ? ` · registro anterior (${c2.fecha}): grasa ${c2.grasa_pct ?? 'sin datos'} % · músculo ${c2.musculo_pct ?? 'sin datos'} %` : ''));
   L.push('');
@@ -3973,7 +3982,7 @@ function generarResumenDia() {
   const T = calcTDEE();
   if (!T.calibrando) {
     L.push(`GASTO REAL ESTIMADO: ${fmtN(T.real)} kcal/día` + (T.reloj != null ? ` (reloj: ${fmtN(T.reloj)})` : ''));
-    if (T.objetivoKcal != null) L.push(`OBJETIVO KCAL SUGERIDO: ${fmtN(T.objetivoKcal)} kcal/día`);
+    if (T.objetivoKcal != null) L.push(`OBJETIVO KCAL SUGERIDO: ${fmtN(T.objetivoKcal)} kcal/día` + (T.limitado ? ` (mínimo de seguridad; la fecha objetivo exigiría menos${T.fechaReal ? `; a este ritmo llegaría hacia ${T.fechaReal}` : ''})` : ''));
   }
   L.push('');
   L.push('Coméntame este día brevemente: qué ha ido bien y qué ajustar hoy.');
